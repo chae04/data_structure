@@ -14,6 +14,9 @@ int main() {
     Node* newNode = NULL;
     int readData;
 
+    head = (Node*)malloc(sizeof(Node));
+    tail = head;
+
     // 데이터를 입력받는 과정
     while(1) {
         printf("자연수 입력: ");
@@ -21,19 +24,13 @@ int main() {
         if(readData < 1)
             break;
         
-        // 노드의 추가과정 (맨 앞에)
+        // 노드의 추가과정
         newNode = (Node*)malloc(sizeof(Node));
         newNode->data = readData;
         newNode->next = NULL;
 
-        if(head == NULL) {
-            head = newNode;
-            tail = newNode;
-        }
-        else {
-            newNode->next = head;
-            head = newNode;
-        }        
+        tail->next = newNode;
+        tail = newNode;
     }
     printf("\n");
 
@@ -44,9 +41,8 @@ int main() {
     }
     else {
         cur = head;
-        printf("%d ", cur->data);       // 첫 번째 데이터 출력
 
-        while(cur->next != NULL) {      // 두 번째 이후의 데이터 출력
+        while(cur->next != NULL) { 
             cur = cur->next;
             printf("%d ", cur->data);
         }
@@ -60,10 +56,8 @@ int main() {
     else {
         Node* delNode = head;
         Node* delNextNode = head->next;
-        printf("%d을(를) 삭제합니다.\n", head->data);
-        free(delNode);      // 첫 번재 노드 삭제
 
-        while(delNextNode != NULL) {      // 두 번째 이후 노드 삭제
+        while(delNextNode != NULL) { 
             delNode = delNextNode;
             delNextNode = delNextNode->next;
             printf("%d을(를) 삭제합니다.\n", delNode->data);
