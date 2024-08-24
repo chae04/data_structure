@@ -16,6 +16,8 @@ int main() {
     int data;
     ListInit(&list);
 
+    SetSortRule(&list, WhoIsPrecede);   // 정렬 기준을 등록한다.
+    
     // 5개의 데이터 저장
     LInsert(&list, 11);
     LInsert(&list, 11);
