@@ -26,4 +26,7 @@ LData LRemove(List* plist);
 
 int LCount(List* plist);
 // 리스트에 저장되어 있는 데이터의 수를 반환한다.
+
+void SetSortRule(List* plist, int(*comp)(LData d1, LData d2));
+// 리스트에 정렬의 기준이 되는 함수를 등록한다.
 ```
