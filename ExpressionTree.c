@@ -21,7 +21,7 @@ BTreeNode* MakeExpTree(char exp[]) {
             SetData(pnode, exp[i] - '0');       // 문자를 정수로 바꿔서 저장
         }
         else {          // 연산자라면,
-            MakeLRightSubTree(pnode, SPop(&stack));
+            MakeRightSubTree(pnode, SPop(&stack));
             MakeLeftSubTree(pnode, SPop(&stack));
             SetData(pnode, exp[i]);
         }
@@ -30,8 +30,25 @@ BTreeNode* MakeExpTree(char exp[]) {
     return SPop(&stack);
 }
 
-int EvaluateExpTree(BTreeNode* pt);             // 수식 트리 계산
+// int EvaluateExpTree(BTreeNode* pt) {
 
-void ShowPrefixTypeExp(BTreeNode* bt);          // 전위 표기법 기반 출력
-void ShowInfixTypeExp(BTreeNode* bt);           // 중위 표기법 기반 출력
-void ShowPostfixTypeExp(BTreeNode* bt);         // 후위 표기법 기반 출력
+// }
+
+void ShowNodeData(int data) {
+    if(0 <= data && data <= 9)      // 피연산자 출력
+        printf("%d ", data);
+    else                            // 연산자 출력
+        printf("%c ", data);
+}
+
+void ShowPrefixTypeExp(BTreeNode* bt) {     // 전위 표기법으로 수식 출력
+    PreorderTraverse(bt);
+}
+
+void ShowInfixTypeExp(BTreeNode* bt) {      // 중위 표기법으로 수식 출력
+    InorderTraverse(bt);
+}
+
+void ShowPostfixTypeExp(BTreeNode* bt) {    // 후위 표기법으로 수식 출력
+    PostorderTraverse(bt);
+}

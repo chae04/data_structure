@@ -1,6 +1,6 @@
 #include <string.h>
 #include <stdlib.h>
-#include "InfixToPostfix.h"        // ConvToRPNExp 함수의 호출을 위해서
+#include "InfixToPostfix.h"         // ConvToRPNExp 함수의 호출을 위해서
 #include "PostCalculator.h"         // EvalRPNExp 함수의 호출을 위해서
 
 int EvalInfixExp(char exp[]) {

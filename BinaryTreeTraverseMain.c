@@ -19,10 +19,10 @@ int main() {
 
 
     MakeLeftSubTree(bt1, bt2);
-    MakeLRightSubTree(bt1, bt3);
+    MakeRightSubTree(bt1, bt3);
     MakeLeftSubTree(bt2, bt4);
-    MakeLRightSubTree(bt2, bt5);
-    MakeLRightSubTree(bt3, bt6);
+    MakeRightSubTree(bt2, bt5);
+    MakeRightSubTree(bt3, bt6);
 
     printf("Preorder: ");
     PreorderTraverse(bt1);

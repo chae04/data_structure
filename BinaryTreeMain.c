@@ -13,7 +13,7 @@ int main() {
     SetData(bt4, 4);
 
     MakeLeftSubTree(bt1, bt2);
-    MakeLRightSubTree(bt1, bt3);
+    MakeRightSubTree(bt1, bt3);
     MakeLeftSubTree(bt2, bt4);
 
     // bt1의 왼쪽 자식 노드의 데이터 출력

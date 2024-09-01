@@ -31,7 +31,7 @@ void MakeLeftSubTree(BTreeNode* main, BTreeNode* sub) {
     main->left = sub;
 }
 
-void MakeLRightSubTree(BTreeNode* main, BTreeNode* sub) {
+void MakeRightSubTree(BTreeNode* main, BTreeNode* sub) {
     if(main->right != NULL)
         free(main->right);
     main->right = sub;

@@ -17,7 +17,7 @@ BTreeNode* GetLeftSubTree(BTreeNode* bt);           // 왼쪽 서브 트리 주�
 BTreeNode* GetRightSubTree(BTreeNode* bt);          // 오른쪽 서브 트리 주소 값 반환
 
 void MakeLeftSubTree(BTreeNode* main, BTreeNode* sub);
-void MakeLRightSubTree(BTreeNode* main, BTreeNode* sub);
+void MakeRightSubTree(BTreeNode* main, BTreeNode* sub);
 
 void PreorderTraverse(BTreeNode* bt);
 void InorderTraverse(BTreeNode* bt);
