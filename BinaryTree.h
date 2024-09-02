@@ -19,9 +19,11 @@ BTreeNode* GetRightSubTree(BTreeNode* bt);          // 오른쪽 서브 트리 �
 void MakeLeftSubTree(BTreeNode* main, BTreeNode* sub);
 void MakeRightSubTree(BTreeNode* main, BTreeNode* sub);
 
-void PreorderTraverse(BTreeNode* bt);
-void InorderTraverse(BTreeNode* bt);
-void PostorderTraverse(BTreeNode* bt);
+typedef void VisitFuncPtr(BTData data);
+
+void PreorderTraverse(BTreeNode* bt, VisitFuncPtr action);
+void InorderTraverse(BTreeNode* bt, VisitFuncPtr action);
+void PostorderTraverse(BTreeNode* bt, VisitFuncPtr action);
 
 void DeleteTree(BTreeNode* bt);
 

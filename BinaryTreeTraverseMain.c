@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include "BinaryTree.h"
 
+void ShowIntData(int data);
+
 int main() {
     BTreeNode* bt1 = MakeBTreeNode();
     BTreeNode* bt2 = MakeBTreeNode();
@@ -25,17 +27,21 @@ int main() {
     MakeRightSubTree(bt3, bt6);
 
     printf("Preorder: ");
-    PreorderTraverse(bt1);
+    PreorderTraverse(bt1, ShowIntData);
     printf("\n");
 
     printf("Inorder: ");
-    InorderTraverse(bt1);
+    InorderTraverse(bt1, ShowIntData);
     printf("\n");
 
     printf("Postorder: ");
-    PostorderTraverse(bt1);
+    PostorderTraverse(bt1, ShowIntData);
     printf("\n");
 
     DeleteTree(bt1);
     return 0;
+}
+
+void ShowIntData(int data) {
+    printf("%d ", data);
 }
