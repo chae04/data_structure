@@ -8,8 +8,8 @@
       "args": [],
       "stopAtEntry": false,
       "externalConsole": true,
-      "cwd": "c:/Study/dataStructure",
-      "program": "c:/Study/dataStructure/build/Debug/outDebug",
+      "cwd": "c:/Study/dataStructure/ViEditorProject",
+      "program": "c:/Study/dataStructure/ViEditorProject/build/Debug/outDebug",
       "MIMode": "gdb",
       "miDebuggerPath": "gdb",
       "setupCommands": [

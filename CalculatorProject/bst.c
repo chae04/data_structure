@@ -10,14 +10,14 @@ Node* makeNode()
     return new;
 }
 
-void putData(Node* n, char data)    //µ¥ÀÌÅÍ »ðÀÔ
+void putData(Node* n, char data)    //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
 {
     n->data = data;
 }
 
 void leftSub(Node* tree, Node* sub)
 {
-    if (tree->left != NULL) //¼­ºêÆ®¸® Á¸ÀçÇÏ¸é Áö¿ì°í »ý¼º
+    if (tree->left != NULL) //ï¿½ï¿½ï¿½ï¿½Æ®ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½Ï¸ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
     {
         free(tree->left);
     }
@@ -33,7 +33,7 @@ void rightSub(Node* tree, Node* sub)
     tree->right = sub;
 }
 
-void postorder(Node* tree) {    //postfix È®ÀÎ
+void postorder(Node* tree) {    //postfix È®ï¿½ï¿½
     if (tree == NULL) return;
     postorder(tree->left);
     postorder(tree->right);
@@ -50,7 +50,7 @@ Node* makeTree(Queue* postfix)
     {
         data = dequeue(postfix);
 
-        if (operatorLevel(data) == -1)  //¼ýÀÚÀÌ¸é
+        if (operatorLevel(data) == -1)  //ï¿½ï¿½ï¿½ï¿½ï¿½Ì¸ï¿½
         {
             Node* newNode = makeNode();
             putData(newNode, data);
@@ -83,16 +83,16 @@ void sinit(Stack* stack)
 
 int isEmpty(Stack* stack)
 {
-    if (stack->top == NULL) return 1; //ºó ½ºÅÃ
+    if (stack->top == NULL) return 1; //ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
     else return 0;
 }
 
 void push(Stack* stack, Node* data)
 {
     Snode* newNode = (Snode*)malloc(sizeof(Snode));
-    newNode->data = data;   //µ¥ÀÌÅÍ ÀúÀå
-    newNode->next = stack->top; //»õ ³ëµå°¡ ±âÁ¸ top °¡¸®Å´
-    stack->top = newNode;   //topÀÌ »õ ³ëµå °¡¸®Å´
+    newNode->data = data;   //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
+    newNode->next = stack->top; //ï¿½ï¿½ ï¿½ï¿½å°¡ ï¿½ï¿½ï¿½ï¿½ top ï¿½ï¿½ï¿½ï¿½Å´
+    stack->top = newNode;   //topï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½Å´
 }
 
 Node* pop(Stack* stack)
@@ -114,7 +114,7 @@ Node* pop(Stack* stack)
     return data;
 }
 
-// ¿¬»êÀÚ ¿ì¼±¼øÀ§ ÁöÁ¤
+// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ì¼±ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
 int operatorLevel(char op)
 {
     switch (op)
@@ -136,19 +136,19 @@ int operatorLevel(char op)
     return -1;
 }
 
-//2°³ÀÇ ¿¬»êÀÚÀÇ ¿ì¼±¼øÀ§ ºñ±³
+//2ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ì¼±ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½
 int preOp(char op1, char op2)
 {
     int a = operatorLevel(op1);
     int b = operatorLevel(op2);
 
-    if (a > b) {    //a°¡ bº¸´Ù ¿ì¼±¼øÀ§°¡ ³ôÀ» ¶§
+    if (a > b) {    //aï¿½ï¿½ bï¿½ï¿½ï¿½ï¿½ ï¿½ì¼±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½
         return 1;
     }
-    else if (a < b) {   //a°¡ bº¸´Ù ¿ì¼±¼øÀ§°¡ ³·À» ¶§
+    else if (a < b) {   //aï¿½ï¿½ bï¿½ï¿½ï¿½ï¿½ ï¿½ì¼±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½
         return -1;
     }
-    else            //a¿Í bÀÇ ¿ì¼±¼øÀ§°¡ °°À» ¶§
+    else            //aï¿½ï¿½ bï¿½ï¿½ ï¿½ì¼±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½
         return 0;
 }
 
@@ -171,7 +171,7 @@ void changeToPostfix(Queue* q, Queue* postfix)
     {
         arr_data = dequeue(q);
 
-        if (arr_data >= '0' && arr_data <= '9')   //¼ýÀÚÀÌ¸é
+        if (arr_data >= '0' && arr_data <= '9')   //ï¿½ï¿½ï¿½ï¿½ï¿½Ì¸ï¿½
             enqueue(postfix, arr_data);
         else
         {
@@ -181,15 +181,15 @@ void changeToPostfix(Queue* q, Queue* postfix)
                 putData(nd, arr_data);
                 push(&stack, nd);
             }
-            else if (arr_data == ')') //´Ý´Â °ýÈ£ ³ª¿À¸é ¿©´Â °ýÈ£ ³ª¿Ã¶§±îÁö pop
+            else if (arr_data == ')') //ï¿½Ý´ï¿½ ï¿½ï¿½È£ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½È£ ï¿½ï¿½ï¿½Ã¶ï¿½ï¿½ï¿½ï¿½ï¿½ pop
             {
                 while (isEmpty(&stack) != 1 && topData(&stack) != '(')
                 {
                     enqueue(postfix, pop(&stack)->data);
                 }
-                pop(&stack);    //¿©´Â °ýÈ£ Áö¿ì±â
+                pop(&stack);    //ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½È£ ï¿½ï¿½ï¿½ï¿½ï¿½
             }
-            else   //¿ì¼±¼øÀ§ ³·À¸¸é popÇÏ°í push
+            else   //ï¿½ì¼±ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ popï¿½Ï°ï¿½ push
             {
                 while (isEmpty(&stack) != 1 && preOp(topData(&stack), arr_data) >= 0) {
                     enqueue(postfix, pop(&stack)->data);
@@ -215,7 +215,7 @@ void qinit(Queue* q)
 
 int QisEmpty(Queue* q)
 {
-    if (q->front == NULL)   //ºó Å¥
+    if (q->front == NULL)   //ï¿½ï¿½ Å¥
         return 1;
     else
         return 0;

@@ -17,7 +17,7 @@ typedef struct Queue
     Qnode* rear;
 }Queue;
 
-void qinit(Queue* q);   //queue ÃÊ±âÈ­
+void qinit(Queue* q);   //queue ï¿½Ê±ï¿½È­
 int QisEmpty(Queue* q);
 void enqueue(Queue* q, char data); 
 char dequeue(Queue* q);
@@ -27,15 +27,15 @@ char dequeue(Queue* q);
 //tree-----------------------------------------------
 typedef struct Node {
     char data;
-    struct Node* left;  //tree¿Í queue¿¡¼­´Â left¸¦ next·Î »ç¿ë
+    struct Node* left;  //treeï¿½ï¿½ queueï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ leftï¿½ï¿½ nextï¿½ï¿½ ï¿½ï¿½ï¿½
     struct Node* right;
 }Node;
 
 Node* makeNode();
-void putData(Node* n, char data);   //µ¥ÀÌÅÍ »ðÀÔ
-void leftSub(Node* main, Node* sub);    //¿ÞÂÊ¼­ºêÆ®¸®·Î ¿¬°á
-void rightSub(Node* main, Node* sub);   //¿À¸¥ÂÊ¼­ºêÆ®¸®·Î ¿¬°á
-void postorder(Node* tree);     //ÈÄÀ§Ç¥±â¹ýÀ¸·Î Àß ÀüÈ¯µÆ´ÂÁö È®ÀÎ ¸ñÀû
+void putData(Node* n, char data);   //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
+void leftSub(Node* main, Node* sub);    //ï¿½ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½Æ®ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
+void rightSub(Node* main, Node* sub);   //ï¿½ï¿½ï¿½ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½Æ®ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
+void postorder(Node* tree);     //ï¿½ï¿½ï¿½ï¿½Ç¥ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½È¯ï¿½Æ´ï¿½ï¿½ï¿½ È®ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
 Node* makeTree(Queue* postfix);
 
 
@@ -53,13 +53,13 @@ typedef struct Stack
     Snode* top;
 }Stack;
 
-void sinit(Stack* stack);    //½ºÅÃÃÊ±âÈ­
-int isEmpty(Stack* stack);  //ºñ¾ú´ÂÁö È®ÀÎ
-void push(Stack* stack, Node* data);     //data »ðÀÔ
-Node* pop(Stack* stack);    //top data ¹ÝÈ¯ ÈÄ »èÁ¦
-int operatorLevel(char op); //¿ì¼±¼øÀ§ ÁöÁ¤
-int preOp(char op1, char op2);  // ¿ì¼±¼øÀ§ ºñ±³
-char topData(Stack* stack); //µ¥ÀÌÅÍ ¹ÝÈ¯
+void sinit(Stack* stack);    //ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½È­
+int isEmpty(Stack* stack);  //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ È®ï¿½ï¿½
+void push(Stack* stack, Node* data);     //data ï¿½ï¿½ï¿½ï¿½
+Node* pop(Stack* stack);    //top data ï¿½ï¿½È¯ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
+int operatorLevel(char op); //ï¿½ì¼±ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½
+int preOp(char op1, char op2);  // ï¿½ì¼±ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½
+char topData(Stack* stack); //ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½È¯
 void changeToPostfix(Queue* q, Queue* postfix);
 
 #endif
