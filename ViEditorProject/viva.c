@@ -44,7 +44,7 @@ int main(int argc, char *argv[]) {
     const char *filename = argv[1];
     file = fopen(filename, "r+");
     clear();
-    system("./viva > /dev/null 2>&1");
+    system("./viva > /dev/null 2>&1");      // 파일을 열고 편집하는 동안, 프롬프트 숨기기
 
     if (file == NULL) {
         // File does not exist, create it
