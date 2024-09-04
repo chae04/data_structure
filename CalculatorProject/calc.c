@@ -8,7 +8,7 @@ int calculate(Node* tree, Node* check)
 
     if (tree->left == NULL && tree->right == NULL)
     {
-        return tree->data - '0';    //data°¡ ¹®ÀÚ¿­ÀÌ¶ó¼­
+        return tree->data - '0';    // dataê°€ ë¬¸ìžë¼ì„œ ìˆ«ìžë¡œ ë³€ê²½
     }
     int a = calculate(tree->left, check);
     int b = calculate(tree->right, check);

@@ -10,14 +10,14 @@ Node* makeNode()
     return new;
 }
 
-void putData(Node* n, char data)    //?????? ????
+void putData(Node* n, char data)    // 데이터 삽입
 {
     n->data = data;
 }
 
 void leftSub(Node* tree, Node* sub)
 {
-    if (tree->left != NULL) //??????? ??????? ????? ????
+    if (tree->left != NULL) // 서브트리 존재하면 지우고 생성
     {
         free(tree->left);
     }
@@ -33,7 +33,7 @@ void rightSub(Node* tree, Node* sub)
     tree->right = sub;
 }
 
-void postorder(Node* tree) {    //postfix ???
+void postorder(Node* tree) {    //postfix 확인
     if (tree == NULL) return;
     postorder(tree->left);
     postorder(tree->right);
@@ -50,7 +50,7 @@ Node* makeTree(Queue* postfix)
     {
         data = dequeue(postfix);
 
-        if (operatorLevel(data) == -1)  //???????
+        if (operatorLevel(data) == -1)  // 숫자이면
         {
             Node* newNode = makeNode();
             putData(newNode, data);
@@ -83,16 +83,16 @@ void sinit(Stack* stack)
 
 int isEmpty(Stack* stack)
 {
-    if (stack->top == NULL) return 1; //?? ????
+    if (stack->top == NULL) return 1; // 빈 스택
     else return 0;
 }
 
 void push(Stack* stack, Node* data)
 {
     Snode* newNode = (Snode*)malloc(sizeof(Snode));
-    newNode->data = data;   //?????? ????
-    newNode->next = stack->top; //?? ??? ???? top ?????
-    stack->top = newNode;   //top?? ?? ??? ?????
+    newNode->data = data;   // 데이터 저장
+    newNode->next = stack->top; // 새 노드가 기존 top 가리킴
+    stack->top = newNode;   // top이 새 노드 가리킴
 }
 
 Node* pop(Stack* stack)
@@ -114,7 +114,7 @@ Node* pop(Stack* stack)
     return data;
 }
 
-// ?????? ?��???? ????
+// 연산자 우선순위 지정
 int operatorLevel(char op)
 {
     switch (op)
@@ -136,19 +136,19 @@ int operatorLevel(char op)
     return -1;
 }
 
-//2???? ???????? ?��???? ??
+// 2개의 연산자의 우선순위 비교
 int preOp(char op1, char op2)
 {
     int a = operatorLevel(op1);
     int b = operatorLevel(op2);
 
-    if (a > b) {    //a?? b???? ?��?????? ???? ??
+    if (a > b) {    // a가 b보다 우선순위가 높을 때
         return 1;
     }
-    else if (a < b) {   //a?? b???? ?��?????? ???? ??
+    else if (a < b) {   // a가 b보다 우선순위가 낮을 때
         return -1;
     }
-    else            //a?? b?? ?��?????? ???? ??
+    else            // a와 b의 우선순위가 같을 때
         return 0;
 }
 
@@ -171,7 +171,7 @@ void changeToPostfix(Queue* q, Queue* postfix)
     {
         arr_data = dequeue(q);
 
-        if (arr_data >= '0' && arr_data <= '9')   //???????
+        if (arr_data >= '0' && arr_data <= '9')   // 숫자이면
             enqueue(postfix, arr_data);
         else
         {
@@ -181,15 +181,15 @@ void changeToPostfix(Queue* q, Queue* postfix)
                 putData(nd, arr_data);
                 push(&stack, nd);
             }
-            else if (arr_data == ')') //??? ??? ?????? ???? ??? ????????? pop
+            else if (arr_data == ')') // 닫는 괄호 나오면 여는 괄호가 나올때까지 pop
             {
                 while (isEmpty(&stack) != 1 && topData(&stack) != '(')
                 {
                     enqueue(postfix, pop(&stack)->data);
                 }
-                pop(&stack);    //???? ??? ?????
+                pop(&stack);    // 여는 괄호 지우기
             }
-            else   //?��???? ?????? pop??? push
+            else   // 우선순위가 낮으면 pop하고 push
             {
                 while (isEmpty(&stack) != 1 && preOp(topData(&stack), arr_data) >= 0) {
                     enqueue(postfix, pop(&stack)->data);
@@ -215,7 +215,7 @@ void qinit(Queue* q)
 
 int QisEmpty(Queue* q)
 {
-    if (q->front == NULL)   //?? ?
+    if (q->front == NULL)   // 빈 큐
         return 1;
     else
         return 0;

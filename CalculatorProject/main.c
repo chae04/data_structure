@@ -6,12 +6,12 @@ int main()
 {
     Queue* q = (Queue*)malloc(sizeof(Queue));
     char input;
-    int cnt;    //ÀÔ·Â°ªÀÌ enterÀÎÁö È®ÀÎ
-    int double_operator;   //¿¬»êÀÚ ¿¬¼ÓÀ¸·Î µé¾î¿À´ÂÁö È®ÀÎ
-    int pair_op;    //¿¬»êÀÚ °³¼ö È®ÀÎ
-    int pair_par;   //°ýÈ£ Â¦ È®ÀÎ
-    int error;  //¿À·ù¹ß»ý¿©ºÎ È®ÀÎ
-    int end;    //¿¬»êÀÚ·Î ³¡³ª´Â °æ¿ì ¿À·ù
+    int cnt;    // ìž…ë ¥ê°’ì´ enterì¸ì§€ í™•ì¸
+    int double_operator;   // ì—°ì‚°ìž ì—°ì†ìœ¼ë¡œ ë“¤ì–´ì˜¤ëŠ”ì§€ í™•ì¸
+    int pair_op;    // ì—°ì‚°ìž ê°œìˆ˜ í™•ì¸
+    int pair_par;   // ê´„í˜¸ ì§ í™•ì¸
+    int error;  // ì˜¤ë¥˜ë°œìƒì—¬ë¶€ í™•ì¸
+    int end;    // ì—°ì‚°ìžë¡œ ëë‚˜ëŠ” ê²½ìš° ì˜¤ë¥˜
 
     while (1)
     {
@@ -19,20 +19,20 @@ int main()
 
         cnt = 0;
         double_operator = 0;
-        pair_op = 0;    //ÀÔ·ÂÀÌ ³¡³¯ ¶§ 1ÀÌ¾î¾ß ÇÔ.
-        pair_par = 0;   //ÀÔ·ÂÀÌ ³¡³¯ ¶§ 0ÀÌ¾î¾ß ÇÔ.
+        pair_op = 0;    // ìž…ë ¥ì´ ëë‚  ë•Œ 1ì´ì–´ì•¼ í•¨
+        pair_par = 0;   // ìž…ë ¥ì´ ëë‚  ë•Œ 0ì´ì–´ì•¼ í•¨
         error = 0;
         end = 0;
 
         printf(">> ");
-        while ((input = getchar()) != '\n') //ÇÑ±ÛÀÚ¾¿ ¹Þ¾Æ¿È
+        while ((input = getchar()) != '\n') // í•œê¸€ìžì”© ë°›ì•„ì˜´
         {
             cnt++;
-            //¿¬»êÀÚ È®ÀÎ
+            // ì—°ì‚°ìž í™•ì¸
             if (input == '+' || input == '-' || input == '*' || input == '/' || input == '%' || input == '^')
             {
                 double_operator++;
-                if (double_operator != 1) { //¿¬»êÀÚ°¡ ¿¬¼ÓÀ¸·Î µé¾î¿À¸é ¿À·ù
+                if (double_operator != 1) { // ì—°ì‚°ìžê°€ ì—°ì†ìœ¼ë¡œ ë“¤ì–´ì˜¤ë©´ ì˜¤ë¥˜
                     pair_op = 0;
                     error = 1;
                     break;
@@ -42,7 +42,7 @@ int main()
                 end = 1;
                 pair_op--;
             }
-            //°ýÈ£ È®ÀÎ
+            // ê´„í˜¸ í™•ì¸
             else if (input == '(')
             {
                 enqueue(q, input);
@@ -53,7 +53,7 @@ int main()
                 enqueue(q, input);
                 pair_par--;
             }
-            //¼ýÀÚ È®ÀÎ
+            // ìˆ«ìž í™•ì¸
             else if (input >= '0' && input <= '9')
             {
                 double_operator = 0;
@@ -61,11 +61,11 @@ int main()
                 end = 0;
                 pair_op++;
             }
-            //°ø¹é È®ÀÎ
+            // ê³µë°± í™•ì¸
             else if (input == ' ') {
                 continue;
             }
-            //ÀÌ¿ÜÀÇ ¹®ÀÚ
+            // ì´ì™¸ì˜ ë¬¸ìž
             else {
                 pair_op = 0;
                 error = 1;
@@ -74,12 +74,12 @@ int main()
 
         }//while
 
-        if (cnt == 0)   //ÀÔ·Â°ªÀÌ ¾øÀ¸¸é(EnterÀÌ¸é)
+        if (cnt == 0)   // ìž…ë ¥ê°’ì´ ì—†ìœ¼ë©´(Enterì´ë©´)
         {
-            printf("Á¾·áµÊ");
+            printf("ì¢…ë£Œë¨");
             break;
         }
-        //ÀÔ·Â ¹Þ´Â µ¿¾È ¿À·ù ¹ß»ýÇÑ°Ô ÀÖ´ÂÁö È®ÀÎ
+        // ìž…ë ¥ ë°›ëŠ” ë™ì•ˆ ì˜¤ë¥˜ ë°œìƒí•œê²Œ ìžˆëŠ”ì§€ í™•ì¸
         if (error == 1)
         {
             printf("Input error\n");
@@ -91,14 +91,14 @@ int main()
             printf("Input error\n");
             continue;
         }
-        else    //¿À·ù ¹ß»ý ¾øÀÌ ÁøÇàµÇ¸é
+        else    // ì˜¤ë¥˜ ë°œìƒ ì—†ì´ ì§„í–‰ë˜ë©´
         {
             Queue* postfix = (Queue*)malloc(sizeof(Queue));
             qinit(postfix);
 
             changeToPostfix(q, postfix);
 
-            /*printf("postfix·Î º¯È¯: ");
+            /*printf("postfixë¡œ ë³€í™˜: ");
             while (QisEmpty(postfix) != 1)
             {
                 printf("%c", dequeue(postfix));
@@ -106,10 +106,10 @@ int main()
             printf("\n");*/
 
             Node* tree = makeTree(postfix);
-            Node* check = makeNode();     //°è»ê °úÁ¤¿¡¼­ ¿À·ù ¹ß»ýÇÏ´ÂÁö È®ÀÎ
+            Node* check = makeNode();     // ê³„ì‚° ê³¼ì •ì—ì„œ ì˜¤ë¥˜ ë°œìƒí•˜ëŠ”ì§€ í™•ì¸
             check->data = 1;
 
-            /*printf("Æ®¸® ÈÄÀ§¼øÈ¯À¸·Î Ãâ·Â: ");
+            /*printf("íŠ¸ë¦¬ í›„ìœ„ìˆœí™˜ìœ¼ë¡œ ì¶œë ¥: ");
             postorder(tree);
             printf("\n");*/
 
