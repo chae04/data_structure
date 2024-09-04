@@ -1,27 +1,63 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
+#define BUFFER_SIZE 1024
 
-int main() {
-    FILE *fp;
-    int c;
+void clear() {
+    #ifdef _WIN32
+        system("cls");  // Windows
+    #else
+        system("clear");  // macOS 및 다른 유닉스 계열
+    #endif
+}
 
-    fp = fopen("test.txt", "w");
+void display_text(FILE *file) {
+    char buffer[BUFFER_SIZE];
+    while (fgets(buffer, sizeof(buffer), file) != NULL) {
+        printf("%s", buffer);
+    }
+}
 
-    if(fp == NULL){
-        printf("파일열기 실패\n");
-    } else {
-        printf("파일열기 성공\n");
-    } 
+void edit_text(FILE *file) {
+    char buffer[BUFFER_SIZE];
+    printf("Enter text (type 'END' on a new line to finish):\n");
     
-    fputc('a', fp);
-    fputc('b', fp);
-    fputc('x', fp);
-    
-    while((c = fgetc(fp)) != EOF){
-        putchar(c);
+    while (1) {
+        fgets(buffer, sizeof(buffer), stdin);
+        if (strcmp(buffer, "END\n") == 0) {
+            clear();
+            break;
+        }
+        fputs(buffer, file);
+    }
+}
+
+int main(int argc, char *argv[]) {
+    FILE *file;
+    if (argc != 2) {
+        fprintf(stderr, "Usage: %s <filename>\n", argv[0]);
+        return 1;
     }
 
-    fclose(fp);
+    const char *filename = argv[1];
+    file = fopen(filename, "r+");
+    if (file == NULL) {
+        // File does not exist, create it
+        file = fopen(filename, "w+");
+        if (file == NULL) {
+            perror("Error opening file");
+            return 1;
+        }
+    }
 
+    printf("Current content of %s:\n", filename);
+    display_text(file);
+    
+    printf("\nEnter new content:\n");
+    fseek(file, 0, SEEK_END); // Move the file pointer to the end
+    edit_text(file);
+
+    fclose(file);
     return 0;
 }
