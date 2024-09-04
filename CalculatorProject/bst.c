@@ -10,14 +10,14 @@ Node* makeNode()
     return new;
 }
 
-void putData(Node* n, char data)    //О©╫О©╫О©╫О©╫О©╫О©╫ О©╫О©╫О©╫О©╫
+void putData(Node* n, char data)    //?????? ????
 {
     n->data = data;
 }
 
 void leftSub(Node* tree, Node* sub)
 {
-    if (tree->left != NULL) //О©╫О©╫О©╫О©╫ф╝О©╫О©╫ О©╫О©╫О©╫О©╫О©╫о╦О©╫ О©╫О©╫О©╫О©╫О©╫ О©╫О©╫О©╫О©╫
+    if (tree->left != NULL) //??????? ??????? ????? ????
     {
         free(tree->left);
     }
@@ -33,7 +33,7 @@ void rightSub(Node* tree, Node* sub)
     tree->right = sub;
 }
 
-void postorder(Node* tree) {    //postfix х╝О©╫О©╫
+void postorder(Node* tree) {    //postfix ???
     if (tree == NULL) return;
     postorder(tree->left);
     postorder(tree->right);
@@ -50,7 +50,7 @@ Node* makeTree(Queue* postfix)
     {
         data = dequeue(postfix);
 
-        if (operatorLevel(data) == -1)  //О©╫О©╫О©╫О©╫О©╫л╦О©╫
+        if (operatorLevel(data) == -1)  //???????
         {
             Node* newNode = makeNode();
             putData(newNode, data);
@@ -83,16 +83,16 @@ void sinit(Stack* stack)
 
 int isEmpty(Stack* stack)
 {
-    if (stack->top == NULL) return 1; //О©╫О©╫ О©╫О©╫О©╫О©╫
+    if (stack->top == NULL) return 1; //?? ????
     else return 0;
 }
 
 void push(Stack* stack, Node* data)
 {
     Snode* newNode = (Snode*)malloc(sizeof(Snode));
-    newNode->data = data;   //О©╫О©╫О©╫О©╫О©╫О©╫ О©╫О©╫О©╫О©╫
-    newNode->next = stack->top; //О©╫О©╫ О©╫О©╫Е╟║ О©╫О©╫О©╫О©╫ top О©╫О©╫О©╫О©╫е╢
-    stack->top = newNode;   //topО©╫О©╫ О©╫О©╫ О©╫О©╫О©╫ О©╫О©╫О©╫О©╫е╢
+    newNode->data = data;   //?????? ????
+    newNode->next = stack->top; //?? ??? ???? top ?????
+    stack->top = newNode;   //top?? ?? ??? ?????
 }
 
 Node* pop(Stack* stack)
@@ -114,7 +114,7 @@ Node* pop(Stack* stack)
     return data;
 }
 
-// О©╫О©╫О©╫О©╫О©╫О©╫ О©╫Л╪╠О©╫О©╫О©╫О©╫ О©╫О©╫О©╫О©╫
+// ?????? ?дь???? ????
 int operatorLevel(char op)
 {
     switch (op)
@@ -136,19 +136,19 @@ int operatorLevel(char op)
     return -1;
 }
 
-//2О©╫О©╫О©╫О©╫ О©╫О©╫О©╫О©╫О©╫О©╫О©╫О©╫ О©╫Л╪╠О©╫О©╫О©╫О©╫ О©╫О©╫
+//2???? ???????? ?дь???? ??
 int preOp(char op1, char op2)
 {
     int a = operatorLevel(op1);
     int b = operatorLevel(op2);
 
-    if (a > b) {    //aО©╫О©╫ bО©╫О©╫О©╫О©╫ О©╫Л╪╠О©╫О©╫О©╫О©╫О©╫О©╫ О©╫О©╫О©╫О©╫ О©╫О©╫
+    if (a > b) {    //a?? b???? ?дь?????? ???? ??
         return 1;
     }
-    else if (a < b) {   //aО©╫О©╫ bО©╫О©╫О©╫О©╫ О©╫Л╪╠О©╫О©╫О©╫О©╫О©╫О©╫ О©╫О©╫О©╫О©╫ О©╫О©╫
+    else if (a < b) {   //a?? b???? ?дь?????? ???? ??
         return -1;
     }
-    else            //aО©╫О©╫ bО©╫О©╫ О©╫Л╪╠О©╫О©╫О©╫О©╫О©╫О©╫ О©╫О©╫О©╫О©╫ О©╫О©╫
+    else            //a?? b?? ?дь?????? ???? ??
         return 0;
 }
 
@@ -171,7 +171,7 @@ void changeToPostfix(Queue* q, Queue* postfix)
     {
         arr_data = dequeue(q);
 
-        if (arr_data >= '0' && arr_data <= '9')   //О©╫О©╫О©╫О©╫О©╫л╦О©╫
+        if (arr_data >= '0' && arr_data <= '9')   //???????
             enqueue(postfix, arr_data);
         else
         {
@@ -181,15 +181,15 @@ void changeToPostfix(Queue* q, Queue* postfix)
                 putData(nd, arr_data);
                 push(&stack, nd);
             }
-            else if (arr_data == ')') //О©╫щ╢О©╫ О©╫О©╫хё О©╫О©╫О©╫О©╫О©╫О©╫ О©╫О©╫О©╫О©╫ О©╫О©╫хё О©╫О©╫О©╫ц╤О©╫О©╫О©╫О©╫О©╫ pop
+            else if (arr_data == ')') //??? ??? ?????? ???? ??? ????????? pop
             {
                 while (isEmpty(&stack) != 1 && topData(&stack) != '(')
                 {
                     enqueue(postfix, pop(&stack)->data);
                 }
-                pop(&stack);    //О©╫О©╫О©╫О©╫ О©╫О©╫хё О©╫О©╫О©╫О©╫О©╫
+                pop(&stack);    //???? ??? ?????
             }
-            else   //О©╫Л╪╠О©╫О©╫О©╫О©╫ О©╫О©╫О©╫О©╫О©╫О©╫ popО©╫о╟О©╫ push
+            else   //?дь???? ?????? pop??? push
             {
                 while (isEmpty(&stack) != 1 && preOp(topData(&stack), arr_data) >= 0) {
                     enqueue(postfix, pop(&stack)->data);
@@ -215,7 +215,7 @@ void qinit(Queue* q)
 
 int QisEmpty(Queue* q)
 {
-    if (q->front == NULL)   //О©╫О©╫ е╔
+    if (q->front == NULL)   //?? ?
         return 1;
     else
         return 0;
