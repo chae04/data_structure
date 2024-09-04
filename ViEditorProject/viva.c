@@ -4,6 +4,7 @@
 
 #define BUFFER_SIZE 1024
 
+// 창 지우기
 void clear() {
     #ifdef _WIN32
         system("cls");  // Windows
@@ -42,6 +43,9 @@ int main(int argc, char *argv[]) {
 
     const char *filename = argv[1];
     file = fopen(filename, "r+");
+    clear();
+    system("./viva > /dev/null 2>&1");
+
     if (file == NULL) {
         // File does not exist, create it
         file = fopen(filename, "w+");
@@ -50,7 +54,7 @@ int main(int argc, char *argv[]) {
             return 1;
         }
     }
-
+    
     printf("Current content of %s:\n", filename);
     display_text(file);
     
