@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <conio.h>
 
 #define BUFFER_SIZE 1024
 
@@ -13,6 +14,12 @@ void clear() {
     #endif
 }
 
+void save_file(FILE *file, const char *buffer) {
+    fputs(buffer, file);
+    fflush(file);
+    printf("파일이 저장되었습니다.\n");
+}
+
 void display_text(FILE *file) {
     char buffer[BUFFER_SIZE];
     while (fgets(buffer, sizeof(buffer), file) != NULL) {
@@ -22,15 +29,27 @@ void display_text(FILE *file) {
 
 void edit_text(FILE *file) {
     char buffer[BUFFER_SIZE];
-    printf("Enter text (type 'END' on a new line to finish):\n");
+    int ch;
     
+    printf("\nHELP: Ctrl-S = save | Ctrl-Q = quit | Ctrl-F = find\n");
+
     while (1) {
-        fgets(buffer, sizeof(buffer), stdin);
-        if (strcmp(buffer, "END\n") == 0) {
+        ch = getch();  // 키 입력 대기
+        
+        if (ch == 19) {  // Ctrl-S (ASCII 19)
+            save_file(file, buffer);
+        } 
+        else if (ch == 17) {  // Ctrl-Q (ASCII 17)
             clear();
-            break;
+            break;  // 반복문 탈출하여 프로그램 종료
         }
-        fputs(buffer, file);
+        else if (ch == 6) {  // Ctrl-F (ASCII 6)
+            printf("찾기 기능은 구현되지 않았습니다.\n");
+        } 
+        else {
+            putchar(ch);  // 입력된 문자를 콘솔에 출력
+            strncat(buffer, (char *)&ch, 1);  // 입력된 문자를 버퍼에 추가
+        }
     }
 }
 
@@ -55,10 +74,8 @@ int main(int argc, char *argv[]) {
         }
     }
     
-    printf("Current content of %s:\n", filename);
     display_text(file);
-    
-    printf("\nEnter new content:\n");
+
     fseek(file, 0, SEEK_END); // Move the file pointer to the end
     edit_text(file);
 
