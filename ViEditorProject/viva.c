@@ -17,7 +17,7 @@ void display_text(FILE *file) {
     char buffer[BUFFER_SIZE];
     while (fgets(buffer, sizeof(buffer), file) != NULL) {
         printf("%s", buffer);
-    }
+    }  
 }
 
 void edit_text(FILE *file) {
