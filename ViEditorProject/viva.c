@@ -1,10 +1,36 @@
+#define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #define BUFFER_SIZE 1024
 
-// 창 지우기
+// 함수 ----------------------------------------------------------
+void clear();   // 창 지우기
+void showFile(FILE* fp);    // 파일 내용 보기
+// --------------------------------------------------------------
+
+int main(int argc, char* argv[]) {
+    FILE* fp = NULL;
+
+    if(argc == 1)   // 파일명 지정하지 않고 실행하면, 새 파일 열기
+        fp = fopen("New File.c", "w");
+    else if(argc == 2)    // 파일명을 지정하고 실행하면, 해당 파일 열기
+        fp = fopen(argv[1], "a");
+    else {
+        printf("Command error\n");
+        return 1;
+    }
+
+    if(fp == NULL) {    // 파일 열기 실패하면
+        printf("Failed to open file\n");
+        return 1;
+    }
+
+    fclose(fp);
+    return 0;
+}
+
 void clear() {
     #ifdef _WIN32
         system("cls");  // Windows
@@ -13,55 +39,8 @@ void clear() {
     #endif
 }
 
-void display_text(FILE *file) {
+void showFile(FILE* fp) {
     char buffer[BUFFER_SIZE];
-    while (fgets(buffer, sizeof(buffer), file) != NULL) {
-        printf("%s", buffer);
-    }  
-}
 
-void edit_text(FILE *file) {
-    char buffer[BUFFER_SIZE];
-    printf("Enter text (type 'END' on a new line to finish):\n");
-    
-    while (1) {
-        fgets(buffer, sizeof(buffer), stdin);
-        if (strcmp(buffer, "END\n") == 0) {
-            clear();
-            break;
-        }
-        fputs(buffer, file);
-    }
-}
 
-int main(int argc, char *argv[]) {
-    FILE *file;
-    if (argc != 2) {
-        fprintf(stderr, "Usage: %s <filename>\n", argv[0]);
-        return 1;
-    }
-
-    const char *filename = argv[1];
-    file = fopen(filename, "r+");
-    clear();
-    system("./viva > /dev/null 2>&1");      // 파일을 열고 편집하는 동안, 프롬프트 숨기기
-
-    if (file == NULL) {
-        // File does not exist, create it
-        file = fopen(filename, "w+");
-        if (file == NULL) {
-            perror("Error opening file");
-            return 1;
-        }
-    }
-    
-    printf("Current content of %s:\n", filename);
-    display_text(file);
-    
-    printf("\nEnter new content:\n");
-    fseek(file, 0, SEEK_END); // Move the file pointer to the end
-    edit_text(file);
-
-    fclose(file);
-    return 0;
 }
