@@ -13,4 +13,8 @@ viva.o: viva.c
 	$(CC) -c viva.c -o viva.o
 
 clean:
-	rm -f $(OBJS) $(TARGET)
+ifeq ($(OS),Windows_NT)
+	del /f viva.o viva
+else
+	rm -f viva.o viva
+endif
