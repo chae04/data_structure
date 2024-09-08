@@ -66,24 +66,31 @@ void addToFile(FILE *fp) {
 }
 
 void editFile(FILE *fp) {
-    char buffer[BUFFER_SIZE];
+   char buffer[BUFFER_SIZE];
     int ch;
+    
+    printf("\nHELP: Ctrl-S = save | Ctrl-Q = quit | Ctrl-F = find\n");
 
-    while(1) {
-        ch = getchar();
-        if(ch == 19) {
+    while (1) {
+        ch = getchar();  // 키 입력 대기
+        
+        if (ch == 19) {  // Ctrl-S (ASCII 19)
             printf("파일이 저장되었습니다.\n");
+            // save_file(fp, buffer);
+        } 
+        else if (ch == 17) {  // Ctrl-Q (ASCII 17)
+            clear();
+            break;  // 반복문 탈출하여 프로그램 종료
         }
-        else if(ch == 17) {
-            break;
-        }
-        else if(ch == 6) {
-            printf("찾기 기능!\n");
-        }
+        else if (ch == 6) {  // Ctrl-F (ASCII 6)
+            printf("찾기 기능은 구현되지 않았습니다.\n");
+        } 
         else {
-            strncat(buffer, (char*)&ch, 1);
+            // putchar(ch);  // 입력된 문자를 콘솔에 출력
+            strncat(buffer, (char *)&ch, 1);  // 입력된 문자를 버퍼에 추가
         }
     }
+
 }
 
 void saveFile(FILE *fp) {
