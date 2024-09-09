@@ -40,7 +40,6 @@ int main(int argc, char* argv[]) {
     showFile(fp);   // 파일 내용 보여주기
     editFile(fp);   // 파일 내용 편집하기
 
-
     fclose(fp);
     return 0;
 }
