@@ -87,7 +87,7 @@ void editFile(FILE *fp) {
         } 
         else {
             // putchar(ch);  // 입력된 문자를 콘솔에 출력
-            strncat(buffer, (char *)&ch, 1);  // 입력된 문자를 버퍼에 추가
+            strncat(buffer, (char *)&ch, 1);  // 입력된 문자를 버퍼에 추가ㄴ
         }
     }
 
