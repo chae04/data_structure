@@ -29,12 +29,12 @@
 
 // 함수 ----------------------------------------------------------
 
-void clear();                                   // 창 지우기
-void showFile(FILE* fp);                        // 파일 내용 보기
-void editFile(FILE* fp, int newCheck);                        // 파일 편집하기
-void saveFile(FILE* fp, char buffer[], int newCheck);         // 파일 저장하기
-void quitFile(FILE* fp);                        // 종료하기
-void find(FILE* fp);                            // 탐색하기
+void clear();                                               // 창 지우기
+void showFile(FILE* fp);                                    // 파일 내용 보기
+void editFile(FILE* fp, int newCheck);                      // 파일 편집하기
+void saveFile(FILE* fp, char buffer[], int newCheck);       // 파일 저장하기
+void quitFile(FILE* fp);                                    // 종료하기
+void find(FILE* fp);                                        // 탐색하기
 
 // --------------------------------------------------------------
 
