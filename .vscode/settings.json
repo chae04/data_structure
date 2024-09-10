@@ -61,5 +61,6 @@
     "array": "c",
     "string": "c",
     "dblinkedlist.h": "c"
-  }
+  },
+  "C_Cpp.errorSquiggles": "disabled"
 }

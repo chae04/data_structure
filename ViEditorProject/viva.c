@@ -2,26 +2,31 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <conio.h>
 
 #define BUFFER_SIZE 1024
 
 // 함수 ----------------------------------------------------------
-void clear();                   // 창 지우기
-void showFile(FILE* fp);        // 파일 내용 보기
-void addToFile(FILE* fp);       // 파일에 내용 추가하기
-void editFile(FILE* fp);        // 파일 편집하기
-void saveFile(FILE* fp);        // 파일 저장하기
-void quitFile(FILE* fp);        // 종료하기
-void find(FILE* fp);            // 탐색하기
+
+void clear();                                   // 창 지우기
+void showFile(FILE* fp);                        // 파일 내용 보기
+void editFile(FILE* fp, int newCheck);                        // 파일 편집하기
+void saveFile(FILE* fp, char buffer[], int newCheck);         // 파일 저장하기
+void quitFile(FILE* fp);                        // 종료하기
+void find(FILE* fp);                            // 탐색하기
+
 // --------------------------------------------------------------
 
 int main(int argc, char* argv[]) {
     FILE* fp = NULL;
     int ch;
+    int newCheck = 0;   // 새 파일을 열었는지 확인하는 변수. 1이면 파일 이름 입력받도록 함
 
     // 파일 열기 --------------------------------------------------
-    if(argc == 1)   // 파일명 지정하지 않고 실행하면, 새 파일 열기
-        fp = fopen("New File.c", "w+");
+    if(argc == 1) {   // 파일명 지정하지 않고 실행하면, 새 파일 열기
+        fp = fopen("No Name.c", "w+");
+        newCheck = 1;
+    }
     else if(argc == 2) {    // 파일명을 지정하고 실행하면, 해당 파일 열기
         fp = fopen(argv[1], "r+");
         if(fp == NULL)
@@ -37,8 +42,10 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     
+    // system("./viva > /dev/null 2>&1");      // 파일을 열고 편집하는 동안, 프롬프트 숨기기
+    // system("viva > NUL 2>&1");
     showFile(fp);   // 파일 내용 보여주기
-    editFile(fp);   // 파일 내용 편집하기
+    editFile(fp, newCheck);   // 파일 내용 편집하기
 
     fclose(fp);
     return 0;
@@ -59,45 +66,56 @@ void showFile(FILE* fp) {
     }
 }
 
-void addToFile(FILE *fp) {
-    char input[BUFFER_SIZE];
-    
-}
-
-void editFile(FILE *fp) {
-   char buffer[BUFFER_SIZE];
+void editFile(FILE *fp, int newCheck) {
+    char buffer[BUFFER_SIZE] = {0}; // 버퍼 초기화
     int ch;
-    
-    printf("\nHELP: Ctrl-S = save | Ctrl-Q = quit | Ctrl-F = find\n");
+    int buffer_index = 0;
 
     while (1) {
-        ch = getchar();  // 키 입력 대기
-        
-        if (ch == 19) {  // Ctrl-S (ASCII 19)
+        ch = getch();  // 키 입력 대기
+        if(ch == 10) {
+            printf("\n");
+        }
+        else if (ch == 19) {  // Ctrl-S (ASCII 19)
+            saveFile(fp, buffer, newCheck); // 실제 파일 저장 함수
             printf("파일이 저장되었습니다.\n");
-            // save_file(fp, buffer);
         } 
         else if (ch == 17) {  // Ctrl-Q (ASCII 17)
-            clear();
+            // clear();
             break;  // 반복문 탈출하여 프로그램 종료
         }
         else if (ch == 6) {  // Ctrl-F (ASCII 6)
             printf("찾기 기능은 구현되지 않았습니다.\n");
         } 
         else {
-            // putchar(ch);  // 입력된 문자를 콘솔에 출력
-            strncat(buffer, (char *)&ch, 1);  // 입력된 문자를 버퍼에 추가ㄴ
+            putchar(ch);  // 입력된 문자를 콘솔에 출력
+            if (buffer_index < BUFFER_SIZE - 1) { // 버퍼 오버플로우 방지
+                buffer[buffer_index++] = ch;
+                buffer[buffer_index] = '\0'; // 문자열 종료
+            }
         }
     }
-
 }
 
-void saveFile(FILE *fp) {
+void saveFile(FILE *fp, char buffer[], int newCheck) {
+    char newFileName[20];
+    fprintf(fp, "%s", buffer);
 
+    // 새 파일이면 파일명 입력받기
+    if(newCheck == 1) {
+        printf("\nPlease enter the file name : ");
+        fgets(newFileName, sizeof(newFileName), stdin);
+        size_t len = strlen(newFileName);
+        if(len > 0 && newFileName[len - 1] == '\n')     // fgets는 줄바꿈 문자까지 입력받으므로 제거하기
+            newFileName[len - 1] = '\0';
+        fclose(fp);
+        rename("No Name.c", newFileName);
+        fopen(newFileName, "r+");
+    } 
 }
 
 void quitFile(FILE *fp) {
-
+    fclose(fp);
 }
 
 void find(FILE *fp) {
