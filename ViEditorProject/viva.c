@@ -2,7 +2,28 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <conio.h>
+// #include <iostream>
+
+#ifdef _WIN32
+    #include <conio.h>
+#else
+    #include <termios.h>
+    #include <unistd.h>
+    
+    char getch() {
+        struct termios oldt, newt;
+        char ch;
+        tcgetattr(STDIN_FILENO, &oldt); // 현재 터미널 설정을 oldt에 저장
+        newt = oldt; // 새로운 설정을 oldt로 초기화
+        newt.c_lflag &= ~(ICANON | ECHO); // ICANON과 ECHO 플래그를 비활성화
+        tcsetattr(STDIN_FILENO, TCSANOW, &newt); // 새로운 설정을 터미널에 적용
+        ch = getchar(); // 문자 입력 대기 및 저장
+        tcsetattr(STDIN_FILENO, TCSANOW, &oldt); // 원래 설정으로 복구
+        return ch; // 입력된 문자 반환
+    }
+
+#endif
+
 
 #define BUFFER_SIZE 1024
 
@@ -73,18 +94,18 @@ void editFile(FILE *fp, int newCheck) {
 
     while (1) {
         ch = getch();  // 키 입력 대기
-        if(ch == 10) {
+        if(ch == 10) {  // Enter
             printf("\n");
         }
-        else if (ch == 19) {  // Ctrl-S (ASCII 19)
+        else if (ch == 19) {  // Ctrl-S
             saveFile(fp, buffer, newCheck); // 실제 파일 저장 함수
             printf("파일이 저장되었습니다.\n");
         } 
-        else if (ch == 17) {  // Ctrl-Q (ASCII 17)
+        else if (ch == 17) {  // Ctrl-Q
             // clear();
             break;  // 반복문 탈출하여 프로그램 종료
         }
-        else if (ch == 6) {  // Ctrl-F (ASCII 6)
+        else if (ch == 6) {  // Ctrl-F
             printf("찾기 기능은 구현되지 않았습니다.\n");
         } 
         else {
