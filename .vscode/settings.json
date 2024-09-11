@@ -60,7 +60,8 @@
     "stdio.h": "c",
     "array": "c",
     "string": "c",
-    "dblinkedlist.h": "c"
+    "dblinkedlist.h": "c",
+    "dlinkedlist.h": "c"
   },
   "C_Cpp.errorSquiggles": "disabled"
 }
