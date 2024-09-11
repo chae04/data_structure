@@ -9,27 +9,28 @@
 #else
     #include <termios.h>
     #include <unistd.h>
+    #include <ncurses.h>
     
-    char getch() {
-        struct termios oldt, newt;
-        char ch;
-        tcgetattr(STDIN_FILENO, &oldt); // 현재 터미널 설정을 oldt에 저장
-        newt = oldt; // 새로운 설정을 oldt로 초기화
-        newt.c_lflag &= ~(ICANON | ECHO); // ICANON과 ECHO 플래그를 비활성화
-        tcsetattr(STDIN_FILENO, TCSANOW, &newt); // 새로운 설정을 터미널에 적용
-        ch = getchar(); // 문자 입력 대기 및 저장
-        tcsetattr(STDIN_FILENO, TCSANOW, &oldt); // 원래 설정으로 복구
-        return ch; // 입력된 문자 반환
-    }
+    // #undef getch
+    // char getch() {
+    //     struct termios oldt, newt;
+    //     char ch;
+    //     tcgetattr(STDIN_FILENO, &oldt); // 현재 터미널 설정을 oldt에 저장
+    //     newt = oldt; // 새로운 설정을 oldt로 초기화
+    //     newt.c_lflag &= ~(ICANON | ECHO); // ICANON과 ECHO 플래그를 비활성화
+    //     tcsetattr(STDIN_FILENO, TCSANOW, &newt); // 새로운 설정을 터미널에 적용
+    //     ch = getchar(); // 문자 입력 대기 및 저장
+    //     tcsetattr(STDIN_FILENO, TCSANOW, &oldt); // 원래 설정으로 복구
+    //     return ch; // 입력된 문자 반환
+    // }
 
 #endif
-
 
 #define BUFFER_SIZE 1024
 
 // 함수 ----------------------------------------------------------
 
-void clear();                                               // 창 지우기
+void clearTerminal();                                       // 창 지우기
 void showFile(FILE* fp);                                    // 파일 내용 보기
 void editFile(FILE* fp, int newCheck);                      // 파일 편집하기
 void saveFile(FILE* fp, char buffer[], int newCheck);       // 파일 저장하기
@@ -72,7 +73,7 @@ int main(int argc, char* argv[]) {
     return 0;
 }
 
-void clear() {
+void clearTerminal() {
     #ifdef _WIN32
         system("cls");  // Windows
     #else
@@ -92,6 +93,14 @@ void editFile(FILE *fp, int newCheck) {
     int ch;
     int buffer_index = 0;
 
+    #ifdef _WIN32
+    #else
+        initscr();            // ncurses 초기화
+        cbreak();             // 캐릭터 모드로 전환
+        noecho();             // 입력한 내용 숨기기
+        keypad(stdscr, TRUE); // 특수 키 입력 활성화
+    #endif
+
     while (1) {
         ch = getch();  // 키 입력 대기
         if(ch == 10) {  // Enter
@@ -102,18 +111,24 @@ void editFile(FILE *fp, int newCheck) {
             printf("파일이 저장되었습니다.\n");
         } 
         else if (ch == 17) {  // Ctrl-Q
-            // clear();
+            // clearTerminal()();
             break;  // 반복문 탈출하여 프로그램 종료
         }
         else if (ch == 6) {  // Ctrl-F
             printf("찾기 기능은 구현되지 않았습니다.\n");
         } 
         else {
-            putchar(ch);  // 입력된 문자를 콘솔에 출력
-            if (buffer_index < BUFFER_SIZE - 1) { // 버퍼 오버플로우 방지
-                buffer[buffer_index++] = ch;
-                buffer[buffer_index] = '\0'; // 문자열 종료
-            }
+            #ifdef _WIN32
+                putchar(ch);  // 입력된 문자를 콘솔에 출력
+                if (buffer_index < BUFFER_SIZE - 1) { // 버퍼 오버플로우 방지
+                    buffer[buffer_index++] = ch;
+                    buffer[buffer_index] = '\0'; // 문자열 종료
+                }
+            #else
+                refresh();
+                endwin();
+            #endif
+            
         }
     }
 }
