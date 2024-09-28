@@ -1,37 +1,25 @@
 #include <stdio.h>
-#include <stdlib.h>
+#include <unistd.h>
 
-void clear_console() {
-    // 시스템에 따라 콘솔 창을 지우는 명령어가 다를 수 있습니다.
-    // Windows에서는 "cls", Unix/Linux/MacOS에서는 "clear"를 사용합니다.
-    #ifdef _WIN32
-        system("cls");
-    #else
-        system("clear");
-    #endif
-}
-
-void print_fixed_message() {
-    printf("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"); // 여러 줄 띄우기
-    printf("=== 고정된 메시지 ===\n");
+void setCursorPosition(int x, int y) {
+    printf("\033[%d;%dH", y, x); // ANSI 이스케이프 코드로 커서 위치 설정
 }
 
 int main() {
-    char input[100];
+    // 화면 크기 설정 (가로 80, 세로 24)
+    printf("\033[8;24;80t"); // 터미널 크기 조정 (옵션)
 
-    while (1) {
-        clear_console();  // 콘솔을 지웁니다.
-        print_fixed_message();  // 고정된 메시지를 출력합니다.
-        
-        printf("입력하세요: ");
-        fgets(input, sizeof(input), stdin);
+    // 당신의 메시지를 출력합니다.
+    const char *message = "이곳에 고정할 메시지입니다.";
 
-        if (input[0] == 'q') {  // 'q'를 입력하면 프로그램 종료
-            break;
-        }
-        
-        // 사용자 입력을 처리하는 로직 추가
-    }
+    // 커서를 맨 아래로 이동합니다.
+    setCursorPosition(1, 24); // 1은 x좌표, 24는 y좌표 (1부터 시작)
+
+    // 메시지를 출력합니다.
+    printf("%s\n", message);
+
+    // 프로그램이 종료되지 않도록 대기합니다.
+    getchar();
 
     return 0;
 }
