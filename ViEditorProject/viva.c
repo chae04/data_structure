@@ -2,7 +2,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-// #include <iostream>
 
 #ifdef _WIN32
     #include <conio.h>
@@ -10,20 +9,6 @@
     #include <termios.h>
     #include <unistd.h>
     #include <ncurses.h>
-    
-    // #undef getch
-    // char getch() {
-    //     struct termios oldt, newt;
-    //     char ch;
-    //     tcgetattr(STDIN_FILENO, &oldt); // 현재 터미널 설정을 oldt에 저장
-    //     newt = oldt; // 새로운 설정을 oldt로 초기화
-    //     newt.c_lflag &= ~(ICANON | ECHO); // ICANON과 ECHO 플래그를 비활성화
-    //     tcsetattr(STDIN_FILENO, TCSANOW, &newt); // 새로운 설정을 터미널에 적용
-    //     ch = getchar(); // 문자 입력 대기 및 저장
-    //     tcsetattr(STDIN_FILENO, TCSANOW, &oldt); // 원래 설정으로 복구
-    //     return ch; // 입력된 문자 반환
-    // }
-
 #endif
 
 #define BUFFER_SIZE 1024
@@ -93,16 +78,8 @@ void editFile(FILE *fp, int newCheck) {
     int ch;
     int buffer_index = 0;
 
-    #ifdef _WIN32
-    #else
-        initscr();            // ncurses 초기화
-        cbreak();             // 캐릭터 모드로 전환
-        noecho();             // 입력한 내용 숨기기
-        keypad(stdscr, TRUE); // 특수 키 입력 활성화
-    #endif
-
     while (1) {
-        ch = getch();  // 키 입력 대기
+        ch = getchar();  // 키 입력 대기
         if(ch == 10) {  // Enter
             printf("\n");
         }
