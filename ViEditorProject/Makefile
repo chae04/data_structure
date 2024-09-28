@@ -7,7 +7,7 @@ OBJS = viva.o
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
-	$(CC) -o $(TARGET) $(OBJS) -lncurses
+	$(CC) -o $(TARGET) $(OBJS)
 
 viva.o: viva.c
 	$(CC) -c viva.c -o viva.o
@@ -15,6 +15,7 @@ viva.o: viva.c
 clean:
 ifeq ($(OS),Windows_NT)
 	del /f viva.o viva
+	del /f viva.exe
 else
 	rm -f viva.o viva
 endif

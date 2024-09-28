@@ -49,9 +49,9 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     
-    // system("./viva > /dev/null 2>&1");      // 파일을 열고 편집하는 동안, 프롬프트 숨기기
-    // system("viva > NUL 2>&1");
+    // system("./viva > /dev/null 2>&1");      // 파일을 열고 편집하는 동안, 터미널 출력 숨기기
     showFile(fp);   // 파일 내용 보여주기
+    system(".\\viva > NUL 2>&1");
     editFile(fp, newCheck);   // 파일 내용 편집하기
 
     fclose(fp);
