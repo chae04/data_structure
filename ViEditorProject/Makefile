@@ -18,4 +18,5 @@ ifeq ($(OS),Windows_NT)
 	del /f viva.exe
 else
 	rm -f viva.o viva
+	rm -f viva.exe
 endif

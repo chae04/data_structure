@@ -88,15 +88,6 @@ void editFile(FILE *fp, int newCheck) {
             printf("찾기 기능은 구현되지 않았습니다.\n");
         } 
         else {
-            #ifdef _WIN32
-                if (buffer_index < BUFFER_SIZE - 1) { // 버퍼 오버플로우 방지
-                    buffer[buffer_index++] = ch;
-                    buffer[buffer_index] = '\0'; // 문자열 종료
-                }
-            #else
-                refresh();
-                endwin();
-            #endif
             
         }
     }
@@ -116,7 +107,7 @@ void saveFile(FILE *fp, char buffer[], int newCheck) {
         fclose(fp);
         rename("No Name.c", newFileName);
         fopen(newFileName, "r+");
-    } 
+    }
 }
 
 void quitFile(FILE *fp) {
