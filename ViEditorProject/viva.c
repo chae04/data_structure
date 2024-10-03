@@ -37,12 +37,13 @@ int main(int argc, char* argv[]) {
     }
 
     /* ----------------------- SHOW FILE ----------------------- */
-    system("clear");
+    clearTerminal();
     showFile(fp);
 
     /* ----------------------- EDIT FILE ----------------------- */
     editFile(fp);
-    system("clear");
+    clearTerminal();
+
 
 
 
