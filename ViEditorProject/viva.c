@@ -10,8 +10,9 @@
 void showFile(FILE* fp);
 void editFile(FILE* fp);
 void clearTerminal();
+void saveFile(FILE* fp, char buffer[], int newFileCheck);
 
-/* -------------------------------------------------------- */
+/* ------------------------- MAIN ------------------------- */
 
 int main(int argc, char* argv[]) {
     FILE* fp = NULL;
@@ -53,8 +54,7 @@ int main(int argc, char* argv[]) {
     return 0;
 }
 
-
-
+/* ----------------------- FUNCTION ----------------------- */
 
 // 실행 후 커서는 파일 끝에 위치
 void showFile(FILE* fp) {
@@ -65,18 +65,30 @@ void showFile(FILE* fp) {
     }
 }
 
+
 void editFile(FILE* fp) {
     char buffer[BUFFER_SIZE] = {0};
+    int bufferIdx = 0;
     int ch;
 
     while(1) {
         ch = getchar();
-        if(ch == 24) {      // 일단 임의로 ctrl+x
+        if(ch == 7) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
+            printf("저장되었습니다.\n");
+        }
+        else if(ch == 24) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
             printf("종료되었습니다.\n");
             break;
         }
+        else if(ch == 6) {  // ctrl-f
+            printf("찾는 중입니다.\n");
+        }
+        else {
+            buffer[bufferIdx++] = ch;
+        }
     }
 }
+
 
 void clearTerminal() {
     #ifdef _WIN32
@@ -84,4 +96,10 @@ void clearTerminal() {
     #else
         system("clear");
     #endif
+}
+
+
+void saveFile(FILE* fp, char buffer[], int newFileCheck) {
+    fprintf(fp, "%s", buffer);
+
 }
