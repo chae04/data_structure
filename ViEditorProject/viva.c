@@ -8,9 +8,9 @@
 /* ----------------------- FUNCTION ----------------------- */
 
 void showFile(FILE* fp);
-void editFile(FILE* fp);
+void editFile(FILE* fp, int newFileCheck);
 void clearTerminal();
-void saveFile(FILE* fp, char buffer[], int newFileCheck);
+FILE* saveFile(FILE* fp, char buffer[], int newFileCheck);
 
 /* ------------------------- MAIN ------------------------- */
 
@@ -42,9 +42,8 @@ int main(int argc, char* argv[]) {
     showFile(fp);
 
     /* ----------------------- EDIT FILE ----------------------- */
-    editFile(fp);
+    editFile(fp, newFileCheck);
     clearTerminal();
-
 
 
 
@@ -66,15 +65,18 @@ void showFile(FILE* fp) {
 }
 
 
-void editFile(FILE* fp) {
+void editFile(FILE* fp, int newFileCheck) {
     char buffer[BUFFER_SIZE] = {0};
     int bufferIdx = 0;
     int ch;
+    int warning = 0;
 
     while(1) {
         ch = getchar();
         if(ch == 7) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
             printf("저장되었습니다.\n");
+            fp = saveFile(fp, buffer, newFileCheck);
+            bufferIdx = 0;
         }
         else if(ch == 24) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
             printf("종료되었습니다.\n");
@@ -83,8 +85,12 @@ void editFile(FILE* fp) {
         else if(ch == 6) {  // ctrl-f
             printf("찾는 중입니다.\n");
         }
-        else {
+        else if(bufferIdx < BUFFER_SIZE - 1) {
             buffer[bufferIdx++] = ch;
+        }
+        else if(!warning) {
+            printf("입력 가능 길이를 초과하였습니다. 저장 후 다시 입력해주십시오.");
+            warning = 1;
         }
     }
 }
@@ -98,8 +104,31 @@ void clearTerminal() {
     #endif
 }
 
-
-void saveFile(FILE* fp, char buffer[], int newFileCheck) {
+FILE* saveFile(FILE* fp, char buffer[], int newCheck) {
+    char newFileName[20];
+    fseek(fp, 0, SEEK_END);
     fprintf(fp, "%s", buffer);
+    fflush(fp);
 
+    if (newCheck == 1) {
+        printf("\nPlease enter the file name : ");
+        fgets(newFileName, sizeof(newFileName), stdin);
+
+        // 개행문자 제거
+        size_t len = strlen(newFileName);
+        if (len > 0 && newFileName[len - 1] == '\n') {
+            newFileName[len - 1] = '\0';
+        }
+
+        fclose(fp);
+        if (rename("NewFile.c", newFileName) == 0) {
+            printf("파일명이 '%s'로 변경되었습니다.\n", newFileName);
+        } 
+        else {
+            perror("파일명 변경 실패");
+        }
+        fp = fopen(newFileName, "r+"); // 파일을 새 이름으로 다시 열기
+    }
+
+    return fp;
 }
