@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include <ncurses.h>
+// #include <ncurses.h>
 
 #define BUFFER_SIZE 1024
 
