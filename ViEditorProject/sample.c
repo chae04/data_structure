@@ -4,6 +4,6 @@
 #include <string.h>
 
 int main() {
-    printf("테스트용 파일\n");
+    printf("테스트용 파일");
     return 0;
 }

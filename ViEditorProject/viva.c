@@ -2,12 +2,32 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <ncurses.h>
 
 #define BUFFER_SIZE 1024
 
+/* ------------------------ STRUCT ------------------------ */
+
+typedef struct node {   // Doubly linked List Node
+    char* text;
+    int x;      // 열
+    int y;      // 행 (근데 list에서 열번호를 저장하면 이게 필요할까? 생각해보기)
+    struct node* next;
+    struct node* prev;
+} Node;
+
+typedef struct list {
+    Node* head;
+    Node* tail;
+    Node* cur;
+    int numOfLine;  // 몇 행인지
+} List;
+
 /* ----------------------- FUNCTION ----------------------- */
 
-void showFile(FILE* fp);
+Node* makeNewTextNode();
+void listInit(List* list);
+void showFile(FILE* fp, List* dbList);
 void editFile(FILE* fp, int newFileCheck);
 void clearTerminal();
 FILE* saveFile(FILE* fp, char buffer[], int newFileCheck);
@@ -17,11 +37,14 @@ FILE* saveFile(FILE* fp, char buffer[], int newFileCheck);
 int main(int argc, char* argv[]) {
     FILE* fp = NULL;
     int newFileCheck = 0;
+    List list;
+    listInit(&list);
+    makeNewTextNode();
 
     /* ----------------------- OPEN FILE ----------------------- */
     // 파일명 지정 X, 새 파일 생성 및 열기
     if(argc == 1) {
-        fp = fopen("NewFile.c", "w+");
+        fp = fopen("NoName", "w+");
         newFileCheck = 1;
     }
     // 사용자 지정 파일 열기
@@ -39,7 +62,7 @@ int main(int argc, char* argv[]) {
 
     /* ----------------------- SHOW FILE ----------------------- */
     clearTerminal();
-    showFile(fp);
+    showFile(fp, &list);
 
     /* ----------------------- EDIT FILE ----------------------- */
     editFile(fp, newFileCheck);
@@ -55,15 +78,40 @@ int main(int argc, char* argv[]) {
 
 /* ----------------------- FUNCTION ----------------------- */
 
+Node* makeNewTextNode() {
+    Node* newNode = (Node*)malloc(sizeof(Node));
+    newNode->next = NULL;
+    newNode->prev = NULL;
+    newNode->x = 0;
+    newNode->y = 0;
+    newNode->text = (char*)calloc(BUFFER_SIZE, sizeof(char));      // 할당된 메모리 공간 '\0'으로 초기화
+
+    return newNode;
+}
+
+void listInit(List* list) {
+    list->head = makeNewTextNode();
+    list->tail = makeNewTextNode();
+
+    list->head->next = list->tail;
+    list->head->prev = NULL;
+
+    list->tail->next = NULL;
+    list->tail->prev = list->head;
+
+    list->cur = list->head;
+
+    list->numOfLine = 0;
+}
+
 // 실행 후 커서는 파일 끝에 위치
-void showFile(FILE* fp) {
+void showFile(FILE* fp, List* list) {
     char buffer[BUFFER_SIZE] = {0};
     rewind(fp);
-    while (fgets(buffer, sizeof(buffer), fp) != NULL) {
+    while (fgets(list->cur->text, sizeof(BUFFER_SIZE), fp) != NULL) {
         printf("%s", buffer);
     }
 }
-
 
 void editFile(FILE* fp, int newFileCheck) {
     char buffer[BUFFER_SIZE] = {0};
@@ -93,8 +141,7 @@ void editFile(FILE* fp, int newFileCheck) {
             warning = 1;
         }
     }
-}
-
+}   
 
 void clearTerminal() {
     #ifdef _WIN32
@@ -121,7 +168,7 @@ FILE* saveFile(FILE* fp, char buffer[], int newCheck) {
         }
 
         fclose(fp);
-        if (rename("NewFile.c", newFileName) == 0) {
+        if (rename("NoName", newFileName) == 0) {
             printf("파일명이 '%s'로 변경되었습니다.\n", newFileName);
         } 
         else {
