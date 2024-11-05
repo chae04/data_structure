@@ -3,13 +3,14 @@
 #include <string.h>
 #include <stdlib.h>
 
-#ifdef _WIN32
-        #include <pdcurses.h>
-    #else
-        #include <ncurses.h>
-    #endif
+// #ifdef _WIN32
+//         #include <pdcurses.h>
+//     #else
+//         #include <ncurses.h>
+//     #endif
 
 #define BUFFER_SIZE 5
+#define FILENAMELENGTH 20
 #define UP 0x48
 #define LEFT 0x4B
 #define RIGHT 0x4D
@@ -21,7 +22,7 @@
 typedef struct node {   // Doubly linked List Node
     char text[BUFFER_SIZE];
     int x;      // 열
-    int y;      // 행 (근데 list에서 열번호를 저장하면 이게 필요할까? 생각해보기)
+    int y;      // 행
     int textLength;
     struct node* next;
     struct node* prev;
@@ -31,7 +32,6 @@ typedef struct list {
     Node* head;
     Node* tail;
     Node* cur;
-    int numOfLine;
 } List;
 
 /* ----------------------- FUNCTION ----------------------- */
@@ -42,7 +42,7 @@ void listInsert(List* list, Node* newNode);     // 리스트에 노드 삽입
 void textInsert(List* list, char* str);         // 노드에 텍스트 내용 삽입
 void readFile(FILE* fp, List* list);            // 처음 파일을 열 때 파일 내용 읽어오기
 void showFile(FILE* fp, List* dbList);          // 리스트 내용 화면에 출력
-void editFile(FILE* fp, int newFileCheck);
+void editFile(FILE* fp, List* list, int newFileCheck);
 void clearTerminal();
 FILE* saveFile(FILE* fp, char buffer[], int newFileCheck);
 
@@ -50,14 +50,15 @@ FILE* saveFile(FILE* fp, char buffer[], int newFileCheck);
 
 int main(int argc, char* argv[]) {
 
-    initscr(); // curses 환경 초기화
-    cbreak();  // 입력 버퍼 없이 바로 입력을 처리
+    // initscr(); // curses 환경 초기화
+    // cbreak();  // 입력 버퍼 없이 바로 입력을 처리
     // noecho();  // 입력된 문자를 화면에 표시하지 않음
 
     FILE* fp = NULL;
     int newFileCheck = 0;
     List list;
     listInit(&list);
+    listInsert(&list, makeNewTextNode());
 
     /* ----------------------- OPEN FILE ----------------------- */
     // 파일명 지정 X, 새 파일 생성 및 열기
@@ -84,7 +85,7 @@ int main(int argc, char* argv[]) {
     showFile(fp, &list);
 
     /* ----------------------- EDIT FILE ----------------------- */
-    editFile(fp, newFileCheck);
+    editFile(fp, &list, newFileCheck);
     clearTerminal();
 
 
@@ -121,8 +122,6 @@ void listInit(List* list) {
     list->tail->prev = list->head;
 
     list->cur = list->head;
-
-    list->numOfLine = 0;
 }
 
 void listInsert(List* list, Node* newNode) {
@@ -140,20 +139,31 @@ void textInsert(List* list, char* str) {
     for (int i = 0; i < strlen(str); i++) {
         ch = str[i];
 
+        // 더 간략화 할 수 있을 것 같음
+        // if (list->cur->text >= BUFFER_SIZE - 1) {
+        //     Node* newNode = makeNewTextNode();
+        //     listInsert(list, newNode);
+        //     list->cur->textLength = 0;
+        // }
         // text 크기를 초과하지 않으면 이어서 ch 추가
         if (list->cur->textLength < BUFFER_SIZE - 1) {
             list->cur->text[list->cur->textLength] = ch;
             list->cur->textLength++;
+            // printf("%c 입력\n", ch);
         }
         // text 크기를 초과하면 새 노드를 만든 후 해당 노드에 ch 추가
         else {
-            printf("새 노드 생성\n");
+            // printf("새 노드 생성\n");
             Node* newNode = makeNewTextNode();
             newNode->text[0] = ch; // 새로운 노드에 첫 문자 추가
             newNode->textLength = 1; // 텍스트 길이 업데이트
-            // list->cur->text[list->cur->textLength] = ch;
-            // list->cur->textLength++;
             listInsert(list, newNode);
+        }
+
+        // 커서 위치를 저장할 x, y 값 변경
+        list->cur->x++;
+        if (ch == '\n') {
+            list->cur->y++;
         }
     }
 }
@@ -170,58 +180,48 @@ void readFile(FILE* fp, List* list) {
 
 // list 내용을 화면에 출력
 void showFile(FILE* fp, List* list) {
-    // char* buffer[BUFFER_SIZE];
     list->cur = list->head->next;       // 파일의 처음부터 출력하기 위해 cur 초기화
     
-    // while (fgets(buffer, sizeof(BUFFER_SIZE), fp) != NULL) {
-    //     textInsert(list, buffer);
-    //     printf("%s", list->cur->text);
-    // }
-
-    // for (int i = 0; list->cur->text[0] != '\0'; i++) {
-    //     printf("%s", list->cur->text);
-    // }
-    printf("출력시작전");
-
     if (list->cur == list->tail) {
         printf("cur랑 tail이랑 같음\n");
     }
     while (list->cur != list->tail) {
-        printf("출력중");
-
-        printf("%s", list->cur->text);
+        if(list->cur->textLength > 0) {
+            printf("%s", list->cur->text);
+        }
         list->cur = list->cur->next;
     }
     // rewind(fp);     // 실행 후 커서는 파일 끝에 위치
 }
 
-void editFile(FILE* fp, int newFileCheck) {
+void editFile(FILE* fp, List* list, int newFileCheck) {
     char buffer[BUFFER_SIZE] = {0};
     int bufferIdx = 0;
     int ch;
+    char chStr[2] = {0};
     int warning = 0;
 
     while(1) {
-        ch = getch();
+        ch = getchar();
         if(ch == 7) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
             printf("저장되었습니다.\n");
             fp = saveFile(fp, buffer, newFileCheck);
-            bufferIdx = 0;
+            // bufferIdx = 0;
         }
         else if(ch == 24) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
             printf("종료되었습니다.\n");
             break;
-        }
+        } 
         else if(ch == 6) {  // ctrl-f
             printf("찾는 중입니다.\n");
         }
-        else if(bufferIdx < BUFFER_SIZE - 1) {
-            buffer[bufferIdx++] = ch;
-        }
-        // else if(!warning) {
-        //     printf("입력 가능 길이를 초과하였습니다. 저장 후 다시 입력해주십시오.");
-        //     warning = 1;
+        // else if(bufferIdx < BUFFER_SIZE - 1) {
+        //     buffer[bufferIdx++] = ch;
         // }
+        else {
+            buffer[0] = (char)ch;
+            textInsert(list, buffer);
+        }
     }
 }   
 
@@ -234,7 +234,7 @@ void clearTerminal() {
 }
 
 FILE* saveFile(FILE* fp, char buffer[], int newCheck) {
-    char newFileName[20];
+    char newFileName[FILENAMELENGTH];
     fseek(fp, 0, SEEK_END);
     fprintf(fp, "%s", buffer);
     fflush(fp);
@@ -260,4 +260,8 @@ FILE* saveFile(FILE* fp, char buffer[], int newCheck) {
     }
 
     return fp;
+}
+
+void moveCurser() {
+
 }
