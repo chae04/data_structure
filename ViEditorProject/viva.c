@@ -4,6 +4,12 @@
 #include <stdlib.h>
 #include <curses.h>
 
+#ifdef _WIN32
+        #include <pdcurses.h>
+    #else
+        #include <ncurses.h>
+    #endif
+
 #define BUFFER_SIZE 5
 #define UP 0x48
 #define LEFT 0x4B
