@@ -2,7 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-// #include <ncurses.h>
+#include <curses.h>
 
 #define BUFFER_SIZE 5
 #define UP 0x48
@@ -44,6 +44,11 @@ FILE* saveFile(FILE* fp, char buffer[], int newFileCheck);
 /* ------------------------- MAIN ------------------------- */
 
 int main(int argc, char* argv[]) {
+
+    initscr(); // curses 환경 초기화
+    cbreak();  // 입력 버퍼 없이 바로 입력을 처리
+    // noecho();  // 입력된 문자를 화면에 표시하지 않음
+
     FILE* fp = NULL;
     int newFileCheck = 0;
     List list;
@@ -192,7 +197,7 @@ void editFile(FILE* fp, int newFileCheck) {
     int warning = 0;
 
     while(1) {
-        ch = getchar();
+        ch = getch();
         if(ch == 7) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
             printf("저장되었습니다.\n");
             fp = saveFile(fp, buffer, newFileCheck);
@@ -208,10 +213,10 @@ void editFile(FILE* fp, int newFileCheck) {
         else if(bufferIdx < BUFFER_SIZE - 1) {
             buffer[bufferIdx++] = ch;
         }
-        else if(!warning) {
-            printf("입력 가능 길이를 초과하였습니다. 저장 후 다시 입력해주십시오.");
-            warning = 1;
-        }
+        // else if(!warning) {
+        //     printf("입력 가능 길이를 초과하였습니다. 저장 후 다시 입력해주십시오.");
+        //     warning = 1;
+        // }
     }
 }   
 
