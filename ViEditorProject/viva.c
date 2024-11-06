@@ -2,7 +2,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include <curses.h>
+// #include "curses.h"
+// #include <pdcurses.h>
 
 // #ifdef _WIN32
 //         #include <pdcurses.h>
@@ -92,9 +93,10 @@ int main(int argc, char* argv[]) {
 
 
 
-
-
     fclose(fp);
+
+    // curses 환경 종료
+    // endwin();
     return 0;
 }
 
@@ -250,5 +252,5 @@ FILE* saveFile(FILE* fp, char buffer[], int newCheck) {
 }
 
 void moveCurser(List* list) {
-    move(list->cur->x, list->cur->y);
+    // move(list->cur->x, list->cur->y);
 }
