@@ -45,6 +45,7 @@ void showFile(FILE* fp, List* dbList);          // 리스트 내용 화면에 �
 void editFile(FILE* fp, List* list, int newFileCheck);
 void clearTerminal();
 FILE* saveFile(FILE* fp, char buffer[], int newFileCheck);
+void moveCurser();
 
 /* ------------------------- MAIN ------------------------- */
 
@@ -139,26 +140,12 @@ void textInsert(List* list, char* str) {
     for (int i = 0; i < strlen(str); i++) {
         ch = str[i];
 
-        // 더 간략화 할 수 있을 것 같음
-        // if (list->cur->text >= BUFFER_SIZE - 1) {
-        //     Node* newNode = makeNewTextNode();
-        //     listInsert(list, newNode);
-        //     list->cur->textLength = 0;
-        // }
-        // text 크기를 초과하지 않으면 이어서 ch 추가
-        if (list->cur->textLength < BUFFER_SIZE - 1) {
-            list->cur->text[list->cur->textLength] = ch;
-            list->cur->textLength++;
-            // printf("%c 입력\n", ch);
+        // text 크기를 초과하면 새 노드 만들기
+        if (list->cur->text >= BUFFER_SIZE - 1) {
+            listInsert(list, makeNewTextNode());
         }
-        // text 크기를 초과하면 새 노드를 만든 후 해당 노드에 ch 추가
-        else {
-            // printf("새 노드 생성\n");
-            Node* newNode = makeNewTextNode();
-            newNode->text[0] = ch; // 새로운 노드에 첫 문자 추가
-            newNode->textLength = 1; // 텍스트 길이 업데이트
-            listInsert(list, newNode);
-        }
+        list->cur->text[list->cur->x] = ch;
+        list->cur->textLength++;
 
         // 커서 위치를 저장할 x, y 값 변경
         list->cur->x++;
@@ -175,7 +162,6 @@ void readFile(FILE* fp, List* list) {
         textInsert(list, buffer);
     }
     rewind(fp); // 파일 포인터 처음으로 되돌리기
-
 }
 
 // list 내용을 화면에 출력
@@ -262,6 +248,6 @@ FILE* saveFile(FILE* fp, char buffer[], int newCheck) {
     return fp;
 }
 
-void moveCurser() {
-
+void moveCurser(List* list) {
+    move(list->cur->x, list->cur->y);
 }
