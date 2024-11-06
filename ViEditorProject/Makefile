@@ -7,7 +7,7 @@ OBJS = viva.o
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
-	$(CC) -o $(TARGET) $(OBJS)
+	$(CC) -o $(TARGET) $(OBJS) -lncurses
 
 viva.o: viva.c
 	$(CC) -c viva.c -o viva.o

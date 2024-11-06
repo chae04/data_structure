@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <curses.h>
 
 // #ifdef _WIN32
 //         #include <pdcurses.h>
@@ -45,7 +46,7 @@ void showFile(FILE* fp, List* dbList);          // 리스트 내용 화면에 �
 void editFile(FILE* fp, List* list, int newFileCheck);
 void clearTerminal();
 FILE* saveFile(FILE* fp, char buffer[], int newFileCheck);
-void moveCurser();
+void moveCurser(List* list);
 
 /* ------------------------- MAIN ------------------------- */
 
@@ -141,7 +142,7 @@ void textInsert(List* list, char* str) {
         ch = str[i];
 
         // text 크기를 초과하면 새 노드 만들기
-        if (list->cur->text >= BUFFER_SIZE - 1) {
+        if (list->cur->textLength >= BUFFER_SIZE - 1) {
             listInsert(list, makeNewTextNode());
         }
         list->cur->text[list->cur->x] = ch;
