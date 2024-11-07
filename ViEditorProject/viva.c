@@ -18,8 +18,8 @@
 #define RIGHT 0x4D
 #define DOWN 0x50
 #define SPACE 0x20
-#define CTRLS 7 //19
-#define CTRLQ 24 //17
+#define CTRLS 19
+#define CTRLQ 17
 #define CTRLF 6
 
 /* ------------------------ STRUCT ------------------------ */
