@@ -227,11 +227,8 @@ void showFile(FILE* fp, List* list) {
 }
 
 void editFile(FILE* fp, List* list, int newFileCheck) {
-    char buffer[BUFFER_SIZE] = {0};
-    int bufferIdx = 0;
     int ch;
     char chStr[2] = {0};
-    int warning = 0;
 
     while(1) {
         ch = getchar();
@@ -354,7 +351,7 @@ void showMessageBar(const char* message) {
         }
         // 메시지 바를 터미널 마지막 줄에 출력
         printf("\033[%d;1H\033[K%s", w.ws_row, message); // 커서를 가장 아래로 이동 후 메시지 출력
-        printf("\033[%d;1H", w.ws_row - 1); // 커서를 메시지 위의 줄로 이동
+        printf("\033[%d;1H", w.ws_row); // 커서를 메시지 바로 아래로 이동
     #else
         // Windows는 고정 메시지 바 구현이 제한적이므로 간단히 하단에 출력
         printf("\n%s\n", message);
