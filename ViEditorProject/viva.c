@@ -186,19 +186,13 @@ void textInsert(List* list, char* str) {
 
         // text 크기를 초과하면 새 노드 만들기
         if (list->cur->textLength >= BUFFER_SIZE - 1) {
-            // list->cur->text[list->cur->textLength] = '\0';  // 현재 노드의 끝 알리기
             listInsert(list, makeNewTextNode());
-
             // 커서 이동 어케 하지.. 일단 패스ㅎㅎ x,y좌표 수정 코드 넣기
-
-            // printf("텍스트 크기 초과, 새 노드 만듦\n");
         }
 
         list->cur->text[list->cur->x] = ch;
         list->cur->x++;
         list->cur->textLength++;
-
-        // printf("%c 입력완료\n", ch);
     }
 }
 
