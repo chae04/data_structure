@@ -5,11 +5,20 @@
 // #include "curses.h"
 // #include <pdcurses.h>
 
-// #ifdef _WIN32
-//         #include <pdcurses.h>
-//     #else
-//         #include <ncurses.h>
-//     #endif
+#ifdef _WIN32
+        
+#else
+    #include <termios.h>
+    #include <unistd.h>
+
+    struct termios originalTermios;
+
+    void resetTerminal() {
+        if (tcsetattr(STDIN_FILENO, TCSANOW, &originalTermios) == -1) {
+            perror("터미널 설정 복원 실패");
+        }
+    }
+#endif
 
 #define BUFFER_SIZE 5
 #define FILENAMELENGTH 20
@@ -18,8 +27,8 @@
 #define RIGHT 0x4D
 #define DOWN 0x50
 #define SPACE 0x20
-#define CTRLS 19
-#define CTRLQ 17
+#define CTRLG 7 //19
+#define CTRLX 24 //17
 #define CTRLF 6
 
 /* ------------------------ STRUCT ------------------------ */
@@ -196,15 +205,39 @@ void editFile(FILE* fp, List* list, int newFileCheck) {
 
     while(1) {
         ch = getchar();
-        if(ch == CTRLS) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
+        
+        if (ch == 27) { // ESC 입력
+            ch = getchar();
+            if (ch == 91) { // '[' 입력
+                ch = getchar();
+                switch (ch) {
+                    case 'A': // 위 방향키
+                        printf("위 방향키 입력\n");
+                        break;
+                    case 'B': // 아래 방향키
+                        printf("아래 방향키 입력\n");
+                        break;
+                    case 'C': // 오른쪽 방향키
+                        printf("오른쪽 방향키 입력\n");
+                        break;
+                    case 'D': // 왼쪽 방향키
+                        printf("왼쪽 방향키 입력\n");
+                        break;
+                    default:
+                        printf("알 수 없는 ESC 시퀀스\n");
+                        break;
+                }
+            }
+        }
+        else if(ch == 7) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
             fp = saveFile(fp, list, &newFileCheck);
             showFile(fp, list);
             // bufferIdx = 0;
         }
-        else if(ch == CTRLQ) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
+        else if(ch == 24) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
             break;
         } 
-        else if(ch == CTRLF) {  // ctrl-f
+        else if(ch == 6) {  // ctrl-f
             printf("찾는 중입니다.\n");
         }
         // else if(bufferIdx < BUFFER_SIZE - 1) {
@@ -240,40 +273,32 @@ FILE* saveFile(FILE* fp, List* list, int* newCheck) {
     // 새 파일이면 사용자로부터 파일명 입력받고, 변경하기
     if (*newCheck == 1) {
         fclose(fp); // 파일 포인터 닫기
+       
+        printf("Please enter the file name: ");
 
-        while (1) { // 유효한 파일 이름을 받을 때까지 반복
-            printf("Please enter the file name: ");
+        // 입력 버퍼 비우기
+        int c;
+        while ((c = getchar()) != '\n') {}
+        
+        // 파일명 입력받기
+        fgets(newFileName, sizeof(newFileName), stdin);
 
-            // 입력 버퍼 비우기
-            int c;
-            while ((c = getchar()) != '\n') {}
-            
-            fgets(newFileName, sizeof(newFileName), stdin);
-
-            // 개행 문자 제거
-            size_t len = strlen(newFileName);
-            if (len > 0 && newFileName[len - 1] == '\n') {
-                newFileName[len - 1] = '\0';
-            }
-
-            // 파일 이름 유효성 검사
-            if (strlen(newFileName) == 0) {
-                printf("Invalid file name. File name cannot be empty.\n");
-                continue; // 다시 파일명 입력 받기
-            }
-
-            // 파일명 변경 시도
-            if (rename("NoName", newFileName) == 0) {
-                printf("파일명이 '%s'로 변경되었습니다.\n", newFileName);
-                *newCheck = 0;  // 파일명 변경했으므로 newCheck 값 수정
-                
-                break; // 파일명 변경 성공, 루프 탈출
-            } else {
-                perror("파일명 변경 실패");
-                printf("Try again with a valid file name.\n");
-            }
+        // 개행 문자 제거
+        size_t len = strlen(newFileName);
+        if (len > 0 && newFileName[len - 1] == '\n') {
+            newFileName[len - 1] = '\0';
         }
 
+        // 파일명 변경
+        if (rename("NoName", newFileName) == 0) {
+            // printf("파일명이 '%s'로 변경되었습니다.\n", newFileName);
+            *newCheck = 0;  // 파일명 변경했으므로 newCheck 값 수정
+        } 
+        else {
+            perror("파일명 변경 실패");
+            printf("Try again with a valid file name.\n");
+        }
+        
         // 새 파일 이름으로 다시 열기
         fp = fopen(newFileName, "r+");
         if (fp == NULL) {
@@ -284,8 +309,6 @@ FILE* saveFile(FILE* fp, List* list, int* newCheck) {
 
     return fp;
 }
-
-
 
 void moveCurser(List* list) {
     // move(list->cur->x, list->cur->y);
