@@ -18,6 +18,9 @@
 #define RIGHT 0x4D
 #define DOWN 0x50
 #define SPACE 0x20
+#define CTRLS 7 //19
+#define CTRLQ 24 //17
+#define CTRLF 6
 
 /* ------------------------ STRUCT ------------------------ */
 
@@ -46,7 +49,7 @@ void readFile(FILE* fp, List* list);            // 처음 파일을 열 때 파�
 void showFile(FILE* fp, List* dbList);          // 리스트 내용 화면에 출력
 void editFile(FILE* fp, List* list, int newFileCheck);
 void clearTerminal();
-FILE* saveFile(FILE* fp, char buffer[], int newFileCheck);
+FILE* saveFile(FILE* fp, List* list, int* newCheck);
 void moveCurser(List* list);
 
 /* ------------------------- MAIN ------------------------- */
@@ -83,7 +86,6 @@ int main(int argc, char* argv[]) {
     }
 
     /* ----------------------- SHOW FILE ----------------------- */
-    clearTerminal();
     readFile(fp, &list);
     showFile(fp, &list);
 
@@ -116,8 +118,8 @@ Node* makeNewTextNode() {
 
 void listInit(List* list) {
     // dummy node 사용해서 리스트 조작하기 쉽도록
-    list->head = makeNewTextNode();
-    list->tail = makeNewTextNode();
+    list->head = (Node*)malloc(sizeof(Node));
+    list->tail = (Node*)malloc(sizeof(Node));
 
     list->head->next = list->tail;
     list->head->prev = NULL;
@@ -145,16 +147,19 @@ void textInsert(List* list, char* str) {
 
         // text 크기를 초과하면 새 노드 만들기
         if (list->cur->textLength >= BUFFER_SIZE - 1) {
+            // list->cur->text[list->cur->textLength] = '\0';  // 현재 노드의 끝 알리기
             listInsert(list, makeNewTextNode());
+
+            // 커서 이동 어케 하지.. 일단 패스ㅎㅎ x,y좌표 수정 코드 넣기
+
+            // printf("텍스트 크기 초과, 새 노드 만듦\n");
         }
+
         list->cur->text[list->cur->x] = ch;
+        list->cur->x++;
         list->cur->textLength++;
 
-        // 커서 위치를 저장할 x, y 값 변경
-        list->cur->x++;
-        if (ch == '\n') {
-            list->cur->y++;
-        }
+        // printf("%c 입력완료\n", ch);
     }
 }
 
@@ -164,21 +169,20 @@ void readFile(FILE* fp, List* list) {
     while(fgets(buffer, BUFFER_SIZE, fp) != NULL) {
         textInsert(list, buffer);
     }
-    rewind(fp); // 파일 포인터 처음으로 되돌리기
+    // rewind(fp); // 파일 포인터 처음으로 되돌리기
 }
 
 // list 내용을 화면에 출력
 void showFile(FILE* fp, List* list) {
-    list->cur = list->head->next;       // 파일의 처음부터 출력하기 위해 cur 초기화
+    clearTerminal();    // 파일 내용 출력하기 전에 터미널 지우기
+
+    Node* current = list->head->next;       // 파일의 처음부터 출력하기 위해 cur 초기화
     
-    if (list->cur == list->tail) {
-        printf("cur랑 tail이랑 같음\n");
-    }
-    while (list->cur != list->tail) {
-        if(list->cur->textLength > 0) {
-            printf("%s", list->cur->text);
+    while (current != list->tail) {
+        if(current->textLength > 0) {
+            printf("%s", current->text);
         }
-        list->cur = list->cur->next;
+        current = current->next;
     }
     // rewind(fp);     // 실행 후 커서는 파일 끝에 위치
 }
@@ -192,24 +196,23 @@ void editFile(FILE* fp, List* list, int newFileCheck) {
 
     while(1) {
         ch = getchar();
-        if(ch == 7) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
-            printf("저장되었습니다.\n");
-            fp = saveFile(fp, buffer, newFileCheck);
+        if(ch == CTRLS) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
+            fp = saveFile(fp, list, &newFileCheck);
+            showFile(fp, list);
             // bufferIdx = 0;
         }
-        else if(ch == 24) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
-            printf("종료되었습니다.\n");
+        else if(ch == CTRLQ) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
             break;
         } 
-        else if(ch == 6) {  // ctrl-f
+        else if(ch == CTRLF) {  // ctrl-f
             printf("찾는 중입니다.\n");
         }
         // else if(bufferIdx < BUFFER_SIZE - 1) {
         //     buffer[bufferIdx++] = ch;
         // }
         else {
-            buffer[0] = (char)ch;
-            textInsert(list, buffer);
+            chStr[0] = (char)ch;
+            textInsert(list, chStr);
         }
     }
 }   
@@ -222,34 +225,67 @@ void clearTerminal() {
     #endif
 }
 
-FILE* saveFile(FILE* fp, char buffer[], int newCheck) {
+FILE* saveFile(FILE* fp, List* list, int* newCheck) {
     char newFileName[FILENAMELENGTH];
-    fseek(fp, 0, SEEK_END);
-    fprintf(fp, "%s", buffer);
-    fflush(fp);
+    fseek(fp, 0, SEEK_SET); // 파일 포인터를 파일 시작으로 이동
 
-    if (newCheck == 1) {
-        printf("\nPlease enter the file name : ");
-        fgets(newFileName, sizeof(newFileName), stdin);
+    // 기존 파일 내용 덮어쓰기 (리스트 내용 저장)
+    Node* current = list->head->next;
+    while (current != list->tail) {
+        fputs(current->text, fp);
+        current = current->next;
+    }
+    fflush(fp); // 파일에 버퍼 내용을 강제로 기록
 
-        // 개행문자 제거
-        size_t len = strlen(newFileName);
-        if (len > 0 && newFileName[len - 1] == '\n') {
-            newFileName[len - 1] = '\0';
+    // 새 파일이면 사용자로부터 파일명 입력받고, 변경하기
+    if (*newCheck == 1) {
+        fclose(fp); // 파일 포인터 닫기
+
+        while (1) { // 유효한 파일 이름을 받을 때까지 반복
+            printf("Please enter the file name: ");
+
+            // 입력 버퍼 비우기
+            int c;
+            while ((c = getchar()) != '\n') {}
+            
+            fgets(newFileName, sizeof(newFileName), stdin);
+
+            // 개행 문자 제거
+            size_t len = strlen(newFileName);
+            if (len > 0 && newFileName[len - 1] == '\n') {
+                newFileName[len - 1] = '\0';
+            }
+
+            // 파일 이름 유효성 검사
+            if (strlen(newFileName) == 0) {
+                printf("Invalid file name. File name cannot be empty.\n");
+                continue; // 다시 파일명 입력 받기
+            }
+
+            // 파일명 변경 시도
+            if (rename("NoName", newFileName) == 0) {
+                printf("파일명이 '%s'로 변경되었습니다.\n", newFileName);
+                *newCheck = 0;  // 파일명 변경했으므로 newCheck 값 수정
+                
+                break; // 파일명 변경 성공, 루프 탈출
+            } else {
+                perror("파일명 변경 실패");
+                printf("Try again with a valid file name.\n");
+            }
         }
 
-        fclose(fp);
-        if (rename("NoName", newFileName) == 0) {
-            printf("파일명이 '%s'로 변경되었습니다.\n", newFileName);
-        } 
-        else {
-            perror("파일명 변경 실패");
+        // 새 파일 이름으로 다시 열기
+        fp = fopen(newFileName, "r+");
+        if (fp == NULL) {
+            perror("새 파일 열기 실패");
+            exit(1); // 열기 실패 시 프로그램 종료
         }
-        fp = fopen(newFileName, "r+"); // 파일을 새 이름으로 다시 열기
     }
 
     return fp;
 }
+
+
 
 void moveCurser(List* list) {
     // move(list->cur->x, list->cur->y);
