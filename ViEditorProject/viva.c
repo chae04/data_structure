@@ -6,12 +6,28 @@
 // #include <pdcurses.h>
 
 #ifdef _WIN32
-        
+    #include <windows.h>
 #else
     #include <termios.h>
     #include <unistd.h>
-
+    #include <sys/ioctl.h>
     struct termios originalTermios;
+
+    void setupTerminal() {
+        struct termios newTermios;
+        if (tcgetattr(STDIN_FILENO, &originalTermios) == -1) {
+            perror("tcgetattr 실패");
+            exit(1);
+        }
+        newTermios = originalTermios;
+        newTermios.c_lflag &= ~(ICANON | ECHO); // Canonical 모드와 에코 비활성화
+        newTermios.c_cc[VMIN] = 1;              // 최소 입력 1바이트
+        newTermios.c_cc[VTIME] = 0;             // 시간 제한 없음
+        if (tcsetattr(STDIN_FILENO, TCSANOW, &newTermios) == -1) {
+            perror("tcsetattr 실패");
+            exit(1);
+        }
+    }
 
     void resetTerminal() {
         if (tcsetattr(STDIN_FILENO, TCSANOW, &originalTermios) == -1) {
@@ -59,7 +75,11 @@ void showFile(FILE* fp, List* dbList);          // 리스트 내용 화면에 �
 void editFile(FILE* fp, List* list, int newFileCheck);
 void clearTerminal();
 FILE* saveFile(FILE* fp, List* list, int* newCheck);
-void moveCurser(List* list);
+void moveToLeft(List* list);
+
+
+void showMessageBar(const char* message);
+void setupFixedMessageBar(const char* message);
 
 /* ------------------------- MAIN ------------------------- */
 
@@ -68,6 +88,16 @@ int main(int argc, char* argv[]) {
     // initscr(); // curses 환경 초기화
     // cbreak();  // 입력 버퍼 없이 바로 입력을 처리
     // noecho();  // 입력된 문자를 화면에 표시하지 않음
+
+    #ifdef _WIN32
+        printf("Windows 환경에서 실행 중입니다.\n");
+    #else
+        printf("macOS/Linux 환경에서 실행 중입니다.\n");
+        setupTerminal();
+        atexit(resetTerminal); // 프로그램 종료 시 터미널 복원
+    #endif
+
+    setupFixedMessageBar("Ctrl+G: Save | Ctrl+X: Exit | Ctrl+F: Find");
 
     FILE* fp = NULL;
     int newFileCheck = 0;
@@ -221,7 +251,7 @@ void editFile(FILE* fp, List* list, int newFileCheck) {
                         printf("오른쪽 방향키 입력\n");
                         break;
                     case 'D': // 왼쪽 방향키
-                        printf("왼쪽 방향키 입력\n");
+                        moveToLeft(list);
                         break;
                     default:
                         printf("알 수 없는 ESC 시퀀스\n");
@@ -246,6 +276,7 @@ void editFile(FILE* fp, List* list, int newFileCheck) {
         else {
             chStr[0] = (char)ch;
             textInsert(list, chStr);
+            printf("%c", ch);
         }
     }
 }   
@@ -310,6 +341,29 @@ FILE* saveFile(FILE* fp, List* list, int* newCheck) {
     return fp;
 }
 
-void moveCurser(List* list) {
-    // move(list->cur->x, list->cur->y);
+void moveToLeft(List* list) {
+    list->cur->x--;
+}
+
+void showMessageBar(const char* message) {
+    #ifndef _WIN32
+        struct winsize w;
+        if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &w) == -1) {
+            perror("터미널 크기 확인 실패");
+            return;
+        }
+        // 메시지 바를 터미널 마지막 줄에 출력
+        printf("\033[%d;1H\033[K%s", w.ws_row, message); // 커서를 가장 아래로 이동 후 메시지 출력
+        printf("\033[%d;1H", w.ws_row - 1); // 커서를 메시지 위의 줄로 이동
+    #else
+        // Windows는 고정 메시지 바 구현이 제한적이므로 간단히 하단에 출력
+        printf("\n%s\n", message);
+    #endif
+    fflush(stdout);
+}
+
+void setupFixedMessageBar(const char* message) {
+    // 프로그램 실행 중 메시지 바를 항상 표시
+    printf("\033[2J\033[H"); // 터미널 전체 지우기 및 커서를 초기화
+    showMessageBar(message);
 }
