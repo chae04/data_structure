@@ -46,6 +46,8 @@
 #define CTRLG 7 //19
 #define CTRLX 24 //17
 #define CTRLF 6
+#define BACKSPACE1 127
+#define BACKSPACE2 8
 
 /* ------------------------ STRUCT ------------------------ */
 
@@ -66,20 +68,23 @@ typedef struct list {
 
 /* ----------------------- FUNCTION ----------------------- */
 
-Node* makeNewTextNode();    // 새 노드 생성 및 초기화
-void listInit(List* list);  // 리스트 초기화
-void listInsert(List* list, Node* newNode);     // 리스트에 노드 삽입
-void textInsert(List* list, char* str);         // 노드에 텍스트 내용 삽입
-void readFile(FILE* fp, List* list);            // 처음 파일을 열 때 파일 내용 읽어오기
-void showFile(FILE* fp, List* dbList);          // 리스트 내용 화면에 출력
-void editFile(FILE* fp, List* list, int newFileCheck);
-void clearTerminal();
-FILE* saveFile(FILE* fp, List* list, int* newCheck);
-void moveToLeft(List* list);
+Node* makeNewTextNode();                                // 새 노드 생성 및 초기화
+void listInit(List* list);                              // 리스트 초기화
+void listInsert(List* list, Node* newNode);             // 리스트에 노드 삽입
+void textInsert(List* list, char* str);                 // 노드에 텍스트 내용 삽입
+void readFile(FILE* fp, List* list);                    // 처음 파일을 열 때 파일 내용 읽어오기
+void showFile(FILE* fp, List* dbList);                  // 리스트 내용 화면에 출력
+void editFile(FILE* fp, List* list, int newFileCheck);  // 파일 수정 및 단축키에 대한 동작   
+void clearTerminal();                                   // 터미널 창 지우기
+FILE* saveFile(FILE* fp, List* list, int* newCheck);    // 리스트 내용을 파일에 저장
+void changeFileName(FILE* fp);                          // 파일명 변경
+void moveToLeft(List* list);                            // 왼쪽 방향키 동작
+void moveToRight(List* list);                           // 오른쪽 방향키 동작
+void delByBackspace(List* list);                        // backspace 동작
+void eraseChar(List* list);                             // 문자 하나 지우기
 
-
-void showMessageBar(const char* message);
-void setupFixedMessageBar(const char* message);
+void showMessageBar(const char* message);               // 메시지바 출력
+void setupFixedMessageBar(const char* message);         // 메시지바 고정
 
 /* ------------------------- MAIN ------------------------- */
 
@@ -250,20 +255,24 @@ void editFile(FILE* fp, List* list, int newFileCheck) {
                 }
             }
         }
-        else if(ch == 7) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
+        else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
             fp = saveFile(fp, list, &newFileCheck);
             showFile(fp, list);
             // bufferIdx = 0;
         }
-        else if(ch == 24) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
+        else if(ch == CTRLX) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
             break;
         } 
-        else if(ch == 6) {  // ctrl-f
+        else if(ch == CTRLF) {  // ctrl-f
             printf("찾는 중입니다.\n");
         }
         // else if(bufferIdx < BUFFER_SIZE - 1) {
         //     buffer[bufferIdx++] = ch;
         // }
+        else if (ch == BACKSPACE1 || ch == BACKSPACE2) {
+            delByBackspace(list);
+            showFile(fp, list);
+        }
         else {
             chStr[0] = (char)ch;
             textInsert(list, chStr);
@@ -281,7 +290,6 @@ void clearTerminal() {
 }
 
 FILE* saveFile(FILE* fp, List* list, int* newCheck) {
-    char newFileName[FILENAMELENGTH];
     fseek(fp, 0, SEEK_SET); // 파일 포인터를 파일 시작으로 이동
 
     // 기존 파일 내용 덮어쓰기 (리스트 내용 저장)
@@ -294,46 +302,49 @@ FILE* saveFile(FILE* fp, List* list, int* newCheck) {
 
     // 새 파일이면 사용자로부터 파일명 입력받고, 변경하기
     if (*newCheck == 1) {
-        fclose(fp); // 파일 포인터 닫기
-       
-        printf("Please enter the file name: ");
-
-        // 입력 버퍼 비우기
-        int c;
-        while ((c = getchar()) != '\n') {}
-        
-        // 파일명 입력받기
-        fgets(newFileName, sizeof(newFileName), stdin);
-
-        // 개행 문자 제거
-        size_t len = strlen(newFileName);
-        if (len > 0 && newFileName[len - 1] == '\n') {
-            newFileName[len - 1] = '\0';
-        }
-
-        // 파일명 변경
-        if (rename("NoName", newFileName) == 0) {
-            // printf("파일명이 '%s'로 변경되었습니다.\n", newFileName);
-            *newCheck = 0;  // 파일명 변경했으므로 newCheck 값 수정
-        } 
-        else {
-            perror("파일명 변경 실패");
-            printf("Try again with a valid file name.\n");
-        }
-        
-        // 새 파일 이름으로 다시 열기
-        fp = fopen(newFileName, "r+");
-        if (fp == NULL) {
-            perror("새 파일 열기 실패");
-            exit(1); // 열기 실패 시 프로그램 종료
-        }
+        changeFileName(fp);
+        newCheck = 0;
     }
 
     return fp;
 }
 
+void changeFileName(FILE* fp) {
+    char newFileName[FILENAMELENGTH];
+
+    fclose(fp); // 파일 포인터 닫기
+    
+    printf("Please enter the file name: ");
+
+    // 입력 버퍼 비우기
+    int c;
+    while ((c = getchar()) != '\n') {}
+
+    // 파일명 입력받기
+    fgets(newFileName, sizeof(newFileName), stdin);
+
+    // 개행 문자 제거
+    size_t len = strlen(newFileName);
+    if (len > 0 && newFileName[len - 1] == '\n') {
+        newFileName[len - 1] = '\0';
+    }
+
+    rename("NoName", newFileName);
+    
+    // 새 파일 이름으로 다시 열기
+    fp = fopen(newFileName, "r+");
+    if (fp == NULL) {
+        perror("새 파일 열기 실패");
+        exit(1); // 열기 실패 시 프로그램 종료
+    }
+}
+
 void moveToLeft(List* list) {
     list->cur->x--;
+}
+
+void moveToRight(List* list) {
+    list->cur->x++;
 }
 
 void showMessageBar(const char* message) {
@@ -357,4 +368,38 @@ void setupFixedMessageBar(const char* message) {
     // 프로그램 실행 중 메시지 바를 항상 표시
     printf("\033[2J\033[H"); // 터미널 전체 지우기 및 커서를 초기화
     showMessageBar(message);
+}
+
+void delByBackspace(List* list) {
+    if (list->cur->x > 0) {
+        eraseChar(list);
+    }
+    // text의 0번째이고, 이전노드가 head가 아니면 문자 지운 후 cur를 이전노드로 변경
+    else if (list->cur->prev != list->head) {
+        eraseChar(list);
+        list->cur = list->cur->prev;
+        list->cur->x = list->cur->textLength - 1;
+    }
+    // text의 0번째이고, 이전노드가 head이면 문자 지우기만 하기
+    else {
+        eraseChar(list);
+        list->cur->x = 0;
+    }
+}
+
+void eraseChar(List* list) {
+    int tmp = list->cur->x;
+
+    // text의 끝에서 하나 지우면
+    if (tmp == list->cur->textLength - 1) {
+        list->cur->text[tmp] = '\0';
+    }
+    // text의 중간에서 하나 지우면 뒤에 있는 문자들 한칸씩 당겨오기
+    else {
+        while (tmp < list->cur->textLength) {
+            list->cur->text[tmp] = list->cur->text[tmp + 1];
+            tmp++;
+        }
+    }
+    list->cur->x--; // 문자 입력 위치 수정
 }
