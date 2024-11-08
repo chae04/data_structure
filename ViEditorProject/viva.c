@@ -340,7 +340,24 @@ void changeFileName(FILE* fp) {
 }
 
 void moveToLeft(List* list) {
-    list->cur->x--;
+    if (list->cur->x == 0) {
+        if (list->cur->prev != list->head) {
+            list->cur = list->cur->prev;
+            list->cur->x = list->cur->textLength - 1;
+            // 현재 위치의 문자가 '\n'이면 x를 한번더 감소시킴
+            if (list->cur->text[list->cur->x] == '\n') {
+                list->cur->x--;
+            }
+        }
+        // list->cur->prev == list->head 이면 아무일도 일어나지 않음
+    }
+    else {
+        list->cur->x--;
+        // 현재 위치의 문자가 '\n'이면 x를 한번더 감소시킴
+        if (list->cur->text[list->cur->x] == '\n') {
+            list->cur->x--;
+        }
+    }
 }
 
 void moveToRight(List* list) {
