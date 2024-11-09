@@ -71,6 +71,7 @@ typedef struct list {
 Node* makeNewTextNode();                                // 새 노드 생성 및 초기화
 void listInit(List* list);                              // 리스트 초기화
 void listInsert(List* list, Node* newNode);             // 리스트에 노드 삽입
+void listDelete(List* list, Node* current);             // 리스트에 노드 삭제
 void textInsert(List* list, char* str);                 // 노드에 텍스트 내용 삽입
 void readFile(FILE* fp, List* list);                    // 처음 파일을 열 때 파일 내용 읽어오기
 void showFile(FILE* fp, List* dbList);                  // 리스트 내용 화면에 출력
@@ -184,6 +185,15 @@ void listInsert(List* list, Node* newNode) {
     list->cur = newNode;
 }
 
+void listDelete(List* list, Node* current) {
+    Node* tmp = list->cur;
+    tmp->prev->next = tmp->next;
+    tmp->next->prev = tmp->prev;
+
+    list->cur = current;
+    free(tmp);
+}
+
 void textInsert(List* list, char* str) {
     char ch;
     for (int i = 0; i < strlen(str); i++) {
@@ -200,6 +210,7 @@ void textInsert(List* list, char* str) {
         list->cur->textLength++;
     }
 }
+
 
 // 처음 파일을 열 때, 기존에 있던 파일 내용 읽어온 후 list에 저장
 void readFile(FILE* fp, List* list) {
@@ -290,9 +301,15 @@ void clearTerminal() {
 }
 
 FILE* saveFile(FILE* fp, List* list, int* newCheck) {
-    fseek(fp, 0, SEEK_SET); // 파일 포인터를 파일 시작으로 이동
-
-    // 기존 파일 내용 덮어쓰기 (리스트 내용 저장)
+    // 파일을 쓰기모드로 다시 열어서 내용 초기화
+    fclose(fp);
+    fp = fopen("NoName", "w+");
+    if (!fp) {
+        perror("파일 초기화 실패");
+        exit(1);
+    }
+    
+    // 리스트 내용을 파일에 저장
     Node* current = list->head->next;
     while (current != list->tail) {
         fputs(current->text, fp);
@@ -303,11 +320,12 @@ FILE* saveFile(FILE* fp, List* list, int* newCheck) {
     // 새 파일이면 사용자로부터 파일명 입력받고, 변경하기
     if (*newCheck == 1) {
         changeFileName(fp);
-        newCheck = 0;
+        *newCheck = 0;
     }
 
     return fp;
 }
+
 
 void changeFileName(FILE* fp) {
     char newFileName[FILENAMELENGTH];
@@ -394,7 +412,14 @@ void delByBackspace(List* list) {
     // text의 0번째이고, 이전노드가 head가 아니면 문자 지운 후 cur를 이전노드로 변경
     else if (list->cur->prev != list->head) {
         eraseChar(list);
+        
+        // 현재 노드가 비었기 때문에 노드 삭제, cur 수정
+        Node* tmp = list->cur;
+        tmp->prev->next = tmp->next;
+        tmp->next->prev = tmp->prev;
         list->cur = list->cur->prev;
+        free(tmp);
+
         list->cur->x = list->cur->textLength - 1;
     }
     // text의 0번째이고, 이전노드가 head이면 문자 지우기만 하기
@@ -408,15 +433,18 @@ void eraseChar(List* list) {
     int tmp = list->cur->x;
 
     // text의 끝에서 하나 지우면
-    if (tmp == list->cur->textLength - 1) {
-        list->cur->text[tmp] = '\0';
-    }
-    // text의 중간에서 하나 지우면 뒤에 있는 문자들 한칸씩 당겨오기
-    else {
-        while (tmp < list->cur->textLength) {
+    if (tmp < list->cur->textLength - 1) {
+         while (tmp < list->cur->textLength) {
             list->cur->text[tmp] = list->cur->text[tmp + 1];
             tmp++;
         }
     }
+
+    list->cur->text[tmp] = '\0';
     list->cur->x--; // 문자 입력 위치 수정
+    list->cur->textLength--;
+
+    if (list->cur->textLength == 0) {
+
+    }
 }
