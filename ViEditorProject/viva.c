@@ -71,7 +71,6 @@ typedef struct list {
 Node* makeNewTextNode();                                // 새 노드 생성 및 초기화
 void listInit(List* list);                              // 리스트 초기화
 void listInsert(List* list, Node* newNode);             // 리스트에 노드 삽입
-void listDelete(List* list, Node* current);             // 리스트에 노드 삭제
 void textInsert(List* list, char* str);                 // 노드에 텍스트 내용 삽입
 void readFile(FILE* fp, List* list);                    // 처음 파일을 열 때 파일 내용 읽어오기
 void showFile(FILE* fp, List* dbList);                  // 리스트 내용 화면에 출력
@@ -183,15 +182,6 @@ void listInsert(List* list, Node* newNode) {
     list->cur->next = newNode;
 
     list->cur = newNode;
-}
-
-void listDelete(List* list, Node* current) {
-    Node* tmp = list->cur;
-    tmp->prev->next = tmp->next;
-    tmp->next->prev = tmp->prev;
-
-    list->cur = current;
-    free(tmp);
 }
 
 void textInsert(List* list, char* str) {
