@@ -53,8 +53,7 @@
 
 typedef struct node {   // Doubly linked List Node
     char text[BUFFER_SIZE];
-    int x;      // 열
-    int y;      // 행
+    int idx;      // 현재 입력중인 인덱스 번호 저장
     int textLength;
     struct node* next;
     struct node* prev;
@@ -64,6 +63,8 @@ typedef struct list {
     Node* head;
     Node* tail;
     Node* cur;
+    int x;      // 커서 위치 저장 변수
+    int y;
 } List;
 
 /* ----------------------- FUNCTION ----------------------- */
@@ -73,13 +74,15 @@ void listInit(List* list);                              // 리스트 초기화
 void listInsert(List* list, Node* newNode);             // 리스트에 노드 삽입
 void textInsert(List* list, char* str);                 // 노드에 텍스트 내용 삽입
 void readFile(FILE* fp, List* list);                    // 처음 파일을 열 때 파일 내용 읽어오기
-void showFile(FILE* fp, List* dbList);                  // 리스트 내용 화면에 출력
+void showFile(List* list);                              // 리스트 내용 화면에 출력
 void editFile(FILE* fp, List* list, int newFileCheck);  // 파일 수정 및 단축키에 대한 동작   
 void clearTerminal();                                   // 터미널 창 지우기
+void printCursor(List* list);                           // 화면에 커서 출력
 FILE* saveFile(FILE* fp, List* list, int* newCheck);    // 리스트 내용을 파일에 저장
 void changeFileName(FILE* fp);                          // 파일명 변경
 void moveToLeft(List* list);                            // 왼쪽 방향키 동작
 void moveToRight(List* list);                           // 오른쪽 방향키 동작
+int findX(List* list);                                  // X 좌표 찾기
 void delByBackspace(List* list);                        // backspace 동작
 void eraseChar(List* list);                             // 문자 하나 지우기
 
@@ -102,12 +105,12 @@ int main(int argc, char* argv[]) {
         atexit(resetTerminal); // 프로그램 종료 시 터미널 복원
     #endif
 
-    setupFixedMessageBar("Ctrl+G: Save | Ctrl+X: Exit | Ctrl+F: Find");
+    // setupFixedMessageBar("Ctrl+G: Save | Ctrl+X: Exit | Ctrl+F: Find");
 
     FILE* fp = NULL;
     int newFileCheck = 0;
-    List list;
-    listInit(&list);
+    List list; listInit(&list);
+
     listInsert(&list, makeNewTextNode());
 
     /* ----------------------- OPEN FILE ----------------------- */
@@ -131,7 +134,7 @@ int main(int argc, char* argv[]) {
 
     /* ----------------------- SHOW FILE ----------------------- */
     readFile(fp, &list);
-    showFile(fp, &list);
+    showFile(&list);
 
     /* ----------------------- EDIT FILE ----------------------- */
     editFile(fp, &list, newFileCheck);
@@ -152,8 +155,7 @@ Node* makeNewTextNode() {
     Node* newNode = (Node*)malloc(sizeof(Node));
     newNode->next = NULL;
     newNode->prev = NULL;
-    newNode->x = 0;
-    newNode->y = 0;
+    newNode->idx = 0;
     newNode->textLength = 0;
     memset(newNode->text, 0, BUFFER_SIZE);      // text 배열 초기화
 
@@ -172,6 +174,9 @@ void listInit(List* list) {
     list->tail->prev = list->head;
 
     list->cur = list->head;
+
+    list->x = 0;
+    list->y = 0;
 }
 
 void listInsert(List* list, Node* newNode) {
@@ -192,12 +197,20 @@ void textInsert(List* list, char* str) {
         // text 크기를 초과하면 새 노드 만들기
         if (list->cur->textLength >= BUFFER_SIZE - 1) {
             listInsert(list, makeNewTextNode());
-            // 커서 이동 어케 하지.. 일단 패스ㅎㅎ x,y좌표 수정 코드 넣기
         }
 
-        list->cur->text[list->cur->x] = ch;
-        list->cur->x++;
+        list->cur->text[list->cur->idx] = ch;
+        list->cur->idx++;
         list->cur->textLength++;
+
+        // 커서 위치 수정
+        if (ch == '\n') {
+            list->x = 0;
+            list->y++;
+        }
+        else {
+            list->x++;
+        }
     }
 }
 
@@ -212,7 +225,7 @@ void readFile(FILE* fp, List* list) {
 }
 
 // list 내용을 화면에 출력
-void showFile(FILE* fp, List* list) {
+void showFile(List* list) {
     clearTerminal();    // 파일 내용 출력하기 전에 터미널 지우기
 
     Node* current = list->head->next;       // 파일의 처음부터 출력하기 위해 cur 초기화
@@ -258,7 +271,7 @@ void editFile(FILE* fp, List* list, int newFileCheck) {
         }
         else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
             fp = saveFile(fp, list, &newFileCheck);
-            showFile(fp, list);
+            showFile(list);
             // bufferIdx = 0;
         }
         else if(ch == CTRLX) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
@@ -272,15 +285,27 @@ void editFile(FILE* fp, List* list, int newFileCheck) {
         // }
         else if (ch == BACKSPACE1 || ch == BACKSPACE2) {
             delByBackspace(list);
-            showFile(fp, list);
+            showFile(list);
         }
         else {
             chStr[0] = (char)ch;
+            if (ch == '\n') {
+                list->x = 0;
+                list->y++;
+            }
+            else {
+                list->x++;
+            }
             textInsert(list, chStr);
-            printf("%c", ch);
+            showFile(list);
         }
+        printCursor(list);
     }
 }   
+
+void printCursor(List* list) {
+    printf("\033[%d;%dH", list->y, list->x);
+}
 
 void clearTerminal() {
     #ifdef _WIN32
@@ -348,28 +373,57 @@ void changeFileName(FILE* fp) {
 }
 
 void moveToLeft(List* list) {
-    if (list->cur->x == 0) {
-        if (list->cur->prev != list->head) {
-            list->cur = list->cur->prev;
-            list->cur->x = list->cur->textLength - 1;
-            // 현재 위치의 문자가 '\n'이면 x를 한번더 감소시킴
-            if (list->cur->text[list->cur->x] == '\n') {
-                list->cur->x--;
-            }
+    // 현재 노드 내에서 이동
+    if (list->cur->idx > 0) {
+        list->cur->idx--;
+        // 현재 위치의 문자가 '\n'이면 x,y 좌표 수정
+        if (list->cur->text[list->cur->idx] == '\n') {
+            // list->cur->idx--;
+            list->x = findX(list);
+            list->y--;
         }
-        // list->cur->prev == list->head 이면 아무일도 일어나지 않음
+        else {
+            list->x--;
+        }
     }
-    else {
-        list->cur->x--;
+    // 현재 위치가 text[0]이면, 이전노드로 이동
+    else if (list->cur->prev != list->head) {
+        list->cur = list->cur->prev;
+        list->cur->idx = list->cur->textLength - 1;
         // 현재 위치의 문자가 '\n'이면 x를 한번더 감소시킴
-        if (list->cur->text[list->cur->x] == '\n') {
-            list->cur->x--;
+        if (list->cur->text[list->cur->idx] == '\n') {
+            // list->cur->idx--;
+            list->x = findX(list);      // 윗 줄의 끝 idx 찾아가기
+            list->y--;
+        }
+        else {
+            list->x--;
         }
     }
 }
 
 void moveToRight(List* list) {
-    list->cur->x++;
+    list->cur->idx++;
+}
+
+int findX(List* list) {
+    int cursorX = 0;
+    int i;
+    Node* tmp = list->cur;
+
+    for (i = tmp->idx; i >=0 ; i--) {
+        if (tmp->text[i] == '\n') break;
+        cursorX++;
+
+        // 현재 노드에 '\n' 없으면 prev로 이동해서 이어서 탐색
+        if (i == 0 && tmp->prev != list->head) {
+            tmp = tmp->prev;
+            i = tmp->textLength - 1;
+            printf("\nch = %c, x = %d", tmp->text[i], cursorX);
+        }
+    }
+    printf("\ncursorX = %d\n", cursorX);
+    return cursorX;
 }
 
 void showMessageBar(const char* message) {
@@ -396,45 +450,40 @@ void setupFixedMessageBar(const char* message) {
 }
 
 void delByBackspace(List* list) {
-    if (list->cur->x > 0) {
+    list->cur->idx--;      // idx는 현재 입력할 위치를 저장하고 있으므로, 이전 위치로 수정
+    if (list->cur->idx > 0) {
         eraseChar(list);
     }
     // text의 0번째이고, 이전노드가 head가 아니면 문자 지운 후 cur를 이전노드로 변경
     else if (list->cur->prev != list->head) {
         eraseChar(list);
-        
-        // 현재 노드가 비었기 때문에 노드 삭제, cur 수정
-        Node* tmp = list->cur;
-        tmp->prev->next = tmp->next;
-        tmp->next->prev = tmp->prev;
-        list->cur = list->cur->prev;
-        free(tmp);
-
-        list->cur->x = list->cur->textLength - 1;
+        list->cur->idx = list->cur->textLength;
     }
     // text의 0번째이고, 이전노드가 head이면 문자 지우기만 하기
     else {
         eraseChar(list);
-        list->cur->x = 0;
+        list->cur->idx = 0;
     }
 }
 
 void eraseChar(List* list) {
-    int tmp = list->cur->x;
+    int tmpIdx = list->cur->idx;
 
-    // text의 끝에서 하나 지우면
-    if (tmp < list->cur->textLength - 1) {
-         while (tmp < list->cur->textLength) {
-            list->cur->text[tmp] = list->cur->text[tmp + 1];
-            tmp++;
-        }
+    // 문자 하나 지우면 뒤에 문자들은 한 칸씩 당겨오기
+    while (tmpIdx < list->cur->textLength - 1) {
+        list->cur->text[tmpIdx] = list->cur->text[tmpIdx + 1];
+        tmpIdx++;
     }
 
-    list->cur->text[tmp] = '\0';
-    list->cur->x--; // 문자 입력 위치 수정
+    list->cur->text[tmpIdx] = '\0';
     list->cur->textLength--;
 
-    if (list->cur->textLength == 0) {
-
+    // 커서 값 변경
+    if (list->cur->text[tmpIdx] == '\n') {
+        list->x = findX(list);
+        list->y--;
+    }
+    else {
+        list->x--;
     }
 }
