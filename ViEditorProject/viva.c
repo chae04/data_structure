@@ -7,6 +7,15 @@
 
 #ifdef _WIN32
     #include <windows.h>
+    #include <conio.h>
+
+    void disableEcho() {
+    HANDLE hInput = GetStdHandle(STD_INPUT_HANDLE);
+    DWORD mode;
+    GetConsoleMode(hInput, &mode);
+    mode &= ~ENABLE_ECHO_INPUT; // 에코 입력 비활성화
+    SetConsoleMode(hInput, mode);
+}
 #else
     #include <termios.h>
     #include <unistd.h>
@@ -239,69 +248,135 @@ void showFile(List* list) {
     // rewind(fp);     // 실행 후 커서는 파일 끝에 위치
 }
 
-void editFile(FILE* fp, List* list, int newFileCheck) {
-    int ch;
-    char chStr[2] = {0};
+#ifdef _WIN32
+    void editFile(FILE* fp, List* list, int newFileCheck) {
+        int ch;
+        char chStr[2] = {0};
 
-    while(1) {
-        ch = getchar();
-        
-        if (ch == 27) { // ESC 입력
-            ch = getchar();
-            if (ch == 91) { // '[' 입력
-                ch = getchar();
-                switch (ch) {
-                    case 'A': // 위 방향키
-                        printf("위 방향키 입력\n");
-                        break;
-                    case 'B': // 아래 방향키
-                        printf("아래 방향키 입력\n");
-                        break;
-                    case 'C': // 오른쪽 방향키
-                        printf("오른쪽 방향키 입력\n");
-                        break;
-                    case 'D': // 왼쪽 방향키
-                        moveToLeft(list);
-                        break;
-                    default:
-                        printf("알 수 없는 ESC 시퀀스\n");
-                        break;
+        while(1) {
+            ch = getch();
+            
+            if (ch == 27) { // ESC 입력
+                ch = getch();
+                if (ch == 91) { // '[' 입력
+                    ch = getch();
+                    switch (ch) {
+                        case 'A': // 위 방향키
+                            printf("위 방향키 입력\n");
+                            break;
+                        case 'B': // 아래 방향키
+                            printf("아래 방향키 입력\n");
+                            break;
+                        case 'C': // 오른쪽 방향키
+                            printf("오른쪽 방향키 입력\n");
+                            break;
+                        case 'D': // 왼쪽 방향키
+                            moveToLeft(list);
+                            break;
+                        default:
+                            printf("알 수 없는 ESC 시퀀스\n");
+                            break;
+                    }
                 }
             }
-        }
-        else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
-            fp = saveFile(fp, list, &newFileCheck);
-            showFile(list);
-            // bufferIdx = 0;
-        }
-        else if(ch == CTRLX) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
-            break;
-        } 
-        else if(ch == CTRLF) {  // ctrl-f
-            printf("찾는 중입니다.\n");
-        }
-        // else if(bufferIdx < BUFFER_SIZE - 1) {
-        //     buffer[bufferIdx++] = ch;
-        // }
-        else if (ch == BACKSPACE1 || ch == BACKSPACE2) {
-            delByBackspace(list);
-            showFile(list);
-        }
-        else {
-            chStr[0] = (char)ch;
-            if (ch == '\n') {
-                list->x = 0;
-                list->y++;
+            else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
+                fp = saveFile(fp, list, &newFileCheck);
+                showFile(list);
+                // bufferIdx = 0;
+            }
+            else if(ch == CTRLX) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
+                break;
+            } 
+            else if(ch == CTRLF) {  // ctrl-f
+                printf("찾는 중입니다.\n");
+            }
+            // else if(bufferIdx < BUFFER_SIZE - 1) {
+            //     buffer[bufferIdx++] = ch;
+            // }
+            else if (ch == BACKSPACE1 || ch == BACKSPACE2) {
+                delByBackspace(list);
+                showFile(list);
             }
             else {
-                list->x++;
+                chStr[0] = (char)ch;
+                if (ch == '\n') {
+                    list->x = 0;
+                    list->y++;
+                }
+                else {
+                    list->x++;
+                }
+                textInsert(list, chStr);
+                showFile(list);
             }
-            textInsert(list, chStr);
-            showFile(list);
+            printCursor(list);
         }
-        printCursor(list);
-    }
-}   
+    }   
+#else
+    void editFile(FILE* fp, List* list, int newFileCheck) {
+        int ch;
+        char chStr[2] = {0};
+
+        while(1) {
+            ch = getchar();
+            
+            if (ch == 27) { // ESC 입력
+                ch = getchar();
+                if (ch == 91) { // '[' 입력
+                    ch = getchar();
+                    switch (ch) {
+                        case 'A': // 위 방향키
+                            printf("위 방향키 입력\n");
+                            break;
+                        case 'B': // 아래 방향키
+                            printf("아래 방향키 입력\n");
+                            break;
+                        case 'C': // 오른쪽 방향키
+                            printf("오른쪽 방향키 입력\n");
+                            break;
+                        case 'D': // 왼쪽 방향키
+                            moveToLeft(list);
+                            break;
+                        default:
+                            printf("알 수 없는 ESC 시퀀스\n");
+                            break;
+                    }
+                }
+            }
+            else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
+                fp = saveFile(fp, list, &newFileCheck);
+                showFile(list);
+                // bufferIdx = 0;
+            }
+            else if(ch == CTRLX) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
+                break;
+            } 
+            else if(ch == CTRLF) {  // ctrl-f
+                printf("찾는 중입니다.\n");
+            }
+            // else if(bufferIdx < BUFFER_SIZE - 1) {
+            //     buffer[bufferIdx++] = ch;
+            // }
+            else if (ch == BACKSPACE1 || ch == BACKSPACE2) {
+                delByBackspace(list);
+                showFile(list);
+            }
+            else {
+                chStr[0] = (char)ch;
+                if (ch == '\n') {
+                    list->x = 0;
+                    list->y++;
+                }
+                else {
+                    list->x++;
+                }
+                textInsert(list, chStr);
+                showFile(list);
+            }
+            printCursor(list);
+        }
+    }   
+#endif
 
 void printCursor(List* list) {
     printf("\033[%d;%dH", list->y, list->x);
