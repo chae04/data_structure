@@ -412,6 +412,19 @@ FILE* saveFile(FILE* fp, List* list, int* newCheck) {
 void changeFileName(FILE* fp) {
     char newFileName[FILENAMELENGTH];
 
+    #ifdef _WIN32
+    #else
+        struct termios old_tio, new_tio;
+
+        // 현재 터미널 설정을 저장
+        tcgetattr(STDIN_FILENO, &old_tio);
+        new_tio = old_tio;
+        
+        // 에코 모드 활성화
+        new_tio.c_lflag |= ECHO;
+        tcsetattr(STDIN_FILENO, TCSANOW, &new_tio);
+    #endif
+
     fclose(fp);
 
     printf("Please enter the file name: ");
