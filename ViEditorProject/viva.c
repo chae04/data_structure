@@ -8,6 +8,7 @@
 #ifdef _WIN32
     #include <windows.h>
     #include <conio.h>
+    #include <io.h>
 #else
     #include <termios.h>
     #include <unistd.h>
@@ -392,7 +393,12 @@ FILE* saveFile(FILE* fp, List* list, int* newCheck) {
 
     // 파일 포인터를 시작 위치로 이동하고 파일 내용 초기화
     rewind(fp);
-    ftruncate(fileno(fp), 0);
+    // 파일 내용 초기화
+    #ifdef _WIN32
+        _chsize(_fileno(fp), 0);
+    #else
+        ftruncate(fileno(fp), 0);
+    #endif
     
     // 리스트 내용을 파일에 저장
     Node* current = list->head->next;
