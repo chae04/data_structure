@@ -381,13 +381,18 @@ void clearTerminal() {
 }
 
 FILE* saveFile(FILE* fp, List* list, int* newCheck) {
-    // 파일을 쓰기모드로 다시 열어서 내용 초기화
-    fclose(fp);
-    fp = fopen("NoName", "w+");
-    if (!fp) {
-        perror("파일 초기화 실패");
-        exit(1);
-    }
+    
+    // // 파일을 쓰기모드로 다시 열어서 내용 초기화
+    // fclose(fp);
+    // fp = fopen("NoName", "w+");
+    // if (!fp) {
+    //     perror("파일 초기화 실패");
+    //     exit(1);
+    // }
+
+    // 파일 포인터를 시작 위치로 이동하고 파일 내용 초기화
+    rewind(fp);
+    ftruncate(fileno(fp), 0);
     
     // 리스트 내용을 파일에 저장
     Node* current = list->head->next;
