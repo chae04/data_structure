@@ -412,7 +412,7 @@ FILE* saveFile(FILE* fp, List* list, int* newCheck) {
 void changeFileName(FILE* fp) {
     char newFileName[FILENAMELENGTH];
 
-    fclose(fp); // Close the file pointer
+    fclose(fp);
 
     printf("Please enter the file name: ");
 
