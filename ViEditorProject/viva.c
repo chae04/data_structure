@@ -8,14 +8,6 @@
 #ifdef _WIN32
     #include <windows.h>
     #include <conio.h>
-
-    void disableEcho() {
-    HANDLE hInput = GetStdHandle(STD_INPUT_HANDLE);
-    DWORD mode;
-    GetConsoleMode(hInput, &mode);
-    mode &= ~ENABLE_ECHO_INPUT; // 에코 입력 비활성화
-    SetConsoleMode(hInput, mode);
-}
 #else
     #include <termios.h>
     #include <unistd.h>
@@ -420,30 +412,39 @@ FILE* saveFile(FILE* fp, List* list, int* newCheck) {
 void changeFileName(FILE* fp) {
     char newFileName[FILENAMELENGTH];
 
-    fclose(fp); // 파일 포인터 닫기
-    
+    fclose(fp); // Close the file pointer
+
     printf("Please enter the file name: ");
 
-    // 입력 버퍼 비우기
-    int c;
-    while ((c = getchar()) != '\n') {}
+    #ifdef _WIN32
+    #else
+        int c;
+        while ((c = getchar()) != '\n' && c != EOF) {}
+    #endif
 
-    // 파일명 입력받기
-    fgets(newFileName, sizeof(newFileName), stdin);
+    // Get the new file name
+    if (fgets(newFileName, sizeof(newFileName), stdin) == NULL) {
+        perror("File name input failed");
+        exit(1);
+    }
 
-    // 개행 문자 제거
+    // Remove the newline character
     size_t len = strlen(newFileName);
     if (len > 0 && newFileName[len - 1] == '\n') {
         newFileName[len - 1] = '\0';
     }
 
-    rename("NoName", newFileName);
-    
-    // 새 파일 이름으로 다시 열기
+    // Rename the file
+    if (rename("NoName", newFileName) != 0) {
+        perror("Failed to rename file");
+        exit(1);
+    }
+
+    // Reopen the file with the new name
     fp = fopen(newFileName, "r+");
     if (fp == NULL) {
-        perror("새 파일 열기 실패");
-        exit(1); // 열기 실패 시 프로그램 종료
+        perror("Failed to open new file");
+        exit(1);
     }
 }
 
