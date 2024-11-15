@@ -215,7 +215,6 @@ void textInsert(List* list, char* str) {
     }
 }
 
-
 // 처음 파일을 열 때, 기존에 있던 파일 내용 읽어온 후 list에 저장
 void readFile(FILE* fp, List* list) {
     char buffer[BUFFER_SIZE];
@@ -240,6 +239,7 @@ void showFile(List* list) {
     // rewind(fp);     // 실행 후 커서는 파일 끝에 위치
 }
 
+// editFile() 따로 구현 (getch() 때문에)
 #ifdef _WIN32
     void editFile(FILE* fp, List* list, int newFileCheck) {
         int ch;
@@ -416,31 +416,24 @@ void changeFileName(FILE* fp) {
 
     printf("Please enter the file name: ");
 
-    #ifdef _WIN32
-    #else
-        int c;
-        while ((c = getchar()) != '\n' && c != EOF) {}
-    #endif
-
-    // Get the new file name
+    // 파일명 입력받기
     if (fgets(newFileName, sizeof(newFileName), stdin) == NULL) {
         perror("File name input failed");
         exit(1);
     }
 
-    // Remove the newline character
+    // 줄바꿈 문자 제거
     size_t len = strlen(newFileName);
     if (len > 0 && newFileName[len - 1] == '\n') {
         newFileName[len - 1] = '\0';
     }
 
-    // Rename the file
+    // 입력받은 파일명으로 변경
     if (rename("NoName", newFileName) != 0) {
         perror("Failed to rename file");
         exit(1);
     }
 
-    // Reopen the file with the new name
     fp = fopen(newFileName, "r+");
     if (fp == NULL) {
         perror("Failed to open new file");
