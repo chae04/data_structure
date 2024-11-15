@@ -416,12 +416,12 @@ void changeFileName(FILE* fp) {
     #else
         struct termios old_tio, new_tio;
 
-        // 현재 터미널 설정을 저장
+        // 현재 설정(에코 모드) 저장
         tcgetattr(STDIN_FILENO, &old_tio);
         new_tio = old_tio;
         
-        // 에코 모드 활성화
-        new_tio.c_lflag |= ECHO;
+        // raw 모드로 전환 (입력 문자 표시 위해)
+        new_tio.c_lflag &= ~(ICANON | ECHO);
         tcsetattr(STDIN_FILENO, TCSANOW, &new_tio);
     #endif
 
@@ -434,6 +434,12 @@ void changeFileName(FILE* fp) {
         perror("File name input failed");
         exit(1);
     }
+
+    #ifdef _WIN32
+    #else
+        // 원래 설정(에코 모드)으로 복구
+        tcsetattr(STDIN_FILENO, TCSANOW, &old_tio);
+    #endif
 
     // 줄바꿈 문자 제거
     size_t len = strlen(newFileName);
