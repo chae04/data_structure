@@ -231,22 +231,7 @@ void showList(List* list) {
     
     while (current != list->tail) {
         if(current->textLength > 0) {
-             #ifdef _WIN32
-                // Windows에서는 \n -> \r\n으로 출력해야 함
-                int i;
-                for (i = 0; i < current->textLength; i++) {
-                    // if (current->text[i] == '\n') {
-                    //     printf("\r\n");
-                    // }
-                    // else {
-                    //     printf("%c", current->text[i]);
-                    // }
-                    printf("%c", current->text[i]);
-
-                }
-            #else
-                printf("%s", current->text);
-            #endif
+            printf("%s", current->text);
         }
         current = current->next;
     }
@@ -309,10 +294,10 @@ void showList(List* list) {
                     textInsert(list, "\n");
                     continue;
                 }
-                
                 textInsert(list, chStr);
             }
             showList(list);
+            printCursor(list);
         }
     }   
 #else
