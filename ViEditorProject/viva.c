@@ -40,16 +40,23 @@
 
 #define BUFFER_SIZE 5
 #define FILENAMELENGTH 20
-#define UP 0x48
-#define LEFT 0x4B
-#define RIGHT 0x4D
-#define DOWN 0x50
-#define SPACE 0x20
 #define CTRLG 7 //19
 #define CTRLX 24 //17
 #define CTRLF 6
-#define BACKSPACE1 127
-#define BACKSPACE2 8
+
+#ifdef _WIN32
+    #define UP 72
+    #define LEFT 75
+    #define RIGHT 77
+    #define DOWN 80
+    #define BACKSPACE 8
+#else
+    #define UP 0x48
+    #define LEFT 0x4B
+    #define RIGHT 0x4D
+    #define DOWN 0x50
+    #define BACKSPACE 127
+#endif
 
 /* ------------------------ STRUCT ------------------------ */
 
@@ -122,13 +129,16 @@ int main(int argc, char* argv[]) {
     // 사용자 지정 파일 열기
     else if(argc == 2) {
         fp = fopen(argv[1], "r+");
-        // 사용자 지정 파일이 존재하지 않으면 해당 이름의 파일 생성 및 열기
-        if(fp == NULL)
-            fp = fopen(argv[1], "w+");
     }
     // 명령 오류
     else {
         printf("Command Error\n");
+        return 1;
+    }
+
+    // 파일이 존재하지 않는 경우
+    if (fp == NULL) {
+        printf("The file does not exist.\n");
         return 1;
     }
 
@@ -175,7 +185,7 @@ void listInit(List* list) {
 
     list->cur = list->head;
 
-    list->x = 1;
+    list->x = 0;
     list->y = 1;
 }
 
@@ -238,7 +248,7 @@ void showList(List* list) {
     printCursor(list);
 }
 
-// editFile() 따로 구현 (getch() 때문에)
+// editFile() 따로 구현
 #ifdef _WIN32
     void editFile(FILE* fp, List* list, int newFileCheck) {
         int ch;
@@ -247,31 +257,27 @@ void showList(List* list) {
         while(1) {
             ch = getch();
             
-            if (ch == 27) { // ESC 입력
-                ch = getch();
-                if (ch == 91) { // '[' 입력
-                    ch = getch();
-                    switch (ch) {
-                        case 'A': // 위 방향키
-                            printf("위 방향키 입력\n");
-                            break;
-                        case 'B': // 아래 방향키
-                            printf("아래 방향키 입력\n");
-                            break;
-                        case 'C': // 오른쪽 방향키
-                            printf("오른쪽 방향키 입력\n");
-                            break;
-                        case 'D': // 왼쪽 방향키
-                            moveToLeft(list);
-                            break;
-                        default:
-                            printf("알 수 없는 ESC 시퀀스\n");
-                            break;
-                    }
+            if (ch == 224) {  // 방향키의 첫 번째 바이트
+                ch = getch();  // 두 번째 바이트 읽기
+                switch(ch) {
+                    case UP:
+                        printf("위 방향키 입력\n");
+                        break;
+                    case DOWN:
+                        printf("아래 방향키 입력\n");
+                        break;
+                    case LEFT:
+                        moveToLeft(list);
+                        showList(list);
+                        break;
+                    case RIGHT:
+                        printf("오른쪽 방향키 입력\n");
+                        break;
                 }
             }
             else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
                 fp = saveFile(fp, list, &newFileCheck);
+                // showList(list);
                 // bufferIdx = 0;
             }
             else if(ch == CTRLX) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
@@ -283,8 +289,9 @@ void showList(List* list) {
             // else if(bufferIdx < BUFFER_SIZE - 1) {
             //     buffer[bufferIdx++] = ch;
             // }
-            else if (ch == BACKSPACE1 || ch == BACKSPACE2) {
+            else if (ch == BACKSPACE) {
                 delByBackspace(list);
+                showList(list);
             }
             else {
                 chStr[0] = (char)ch;
@@ -292,11 +299,13 @@ void showList(List* list) {
                 // 윈도우에서는 엔터가 '\r'로 입력됨
                 if (ch == '\r') {
                     textInsert(list, "\n");
-                    continue;
                 }
-                textInsert(list, chStr);
+                else {
+                    textInsert(list, chStr);
+                }
+
+                showList(list);
             }
-            showList(list);
             printCursor(list);      // 한 동작 할 때마다 커서 위치 출력
         }
     }   
@@ -333,7 +342,7 @@ void showList(List* list) {
             }
             else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
                 fp = saveFile(fp, list, &newFileCheck);
-                showList(list);
+                // showList(list);
                 // bufferIdx = 0;
             }
             else if(ch == CTRLX) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
@@ -401,6 +410,7 @@ FILE* saveFile(FILE* fp, List* list, int* newCheck) {
     // 새 파일이면 사용자로부터 파일명 입력받고, 변경하기
     if (*newCheck == 1) {
         changeFileName(fp);
+        showList(list);
         *newCheck = 0;
     }
 
@@ -426,7 +436,7 @@ void changeFileName(FILE* fp) {
 
     fclose(fp);
 
-    printf("Please enter the file name: ");
+    printf("\nPlease enter the file name: ");
 
     // 파일명 입력받기
     if (fgets(newFileName, sizeof(newFileName), stdin) == NULL) {
