@@ -297,7 +297,7 @@ void showList(List* list) {
                 textInsert(list, chStr);
             }
             showList(list);
-            printCursor(list);
+            printCursor(list);      // 한 동작 할 때마다 커서 위치 출력
         }
     }   
 #else
@@ -354,7 +354,7 @@ void showList(List* list) {
                 textInsert(list, chStr);
                 showList(list);
             }
-            printCursor(list);
+            printCursor(list);      // 한 동작 할 때마다 커서 위치 출력
         }
     }   
 #endif
