@@ -175,8 +175,8 @@ void listInit(List* list) {
 
     list->cur = list->head;
 
-    list->x = 0;
-    list->y = 0;
+    list->x = 1;
+    list->y = 1;
 }
 
 void listInsert(List* list, Node* newNode) {
@@ -191,7 +191,8 @@ void listInsert(List* list, Node* newNode) {
 
 void textInsert(List* list, char* str) {
     char ch;
-    for (int i = 0; i < strlen(str); i++) {
+    int i;
+    for (i = 0; i < strlen(str); i++) {
         ch = str[i];
 
         // text 크기를 초과하면 새 노드 만들기
@@ -203,7 +204,7 @@ void textInsert(List* list, char* str) {
         list->cur->idx++;
         list->cur->textLength++;
 
-        // 커서 위치 수정
+        
         if (ch == '\n') {
             list->x = 0;
             list->y++;
@@ -220,7 +221,6 @@ void readFile(FILE* fp, List* list) {
     while(fgets(buffer, BUFFER_SIZE, fp) != NULL) {
         textInsert(list, buffer);
     }
-    // rewind(fp); // 파일 포인터 처음으로 되돌리기
 }
 
 // list 내용을 화면에 출력
@@ -366,13 +366,6 @@ void showList(List* list) {
             }
             else {
                 chStr[0] = (char)ch;
-                if (ch == '\n') {
-                    list->x = 0;
-                    list->y++;
-                }
-                else {
-                    list->x++;
-                }
                 textInsert(list, chStr);
                 showList(list);
             }
