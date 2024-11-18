@@ -201,13 +201,20 @@ void listInsert(List* list, Node* newNode) {
 
 void textInsert(List* list, char* str) {
     char ch;
-    int i;
+    int i, tmpIdx;
     for (i = 0; i < strlen(str); i++) {
         ch = str[i];
-
+        tmpIdx = list->cur->idx;
         // text 크기를 초과하면 새 노드 만들기
         if (list->cur->textLength >= BUFFER_SIZE - 1) {
             listInsert(list, makeNewTextNode());
+            tmpIdx = 0;
+        }
+        
+        // 중간에 문자 삽입되면 뒤에 문자들은 한칸씩 뒤로 밀기
+        while (tmpIdx < list->cur->textLength) {
+            list->cur->text[tmpIdx + 1] = list->cur->text[tmpIdx];
+            tmpIdx++;
         }
 
         list->cur->text[list->cur->idx] = ch;
@@ -473,9 +480,9 @@ void moveToLeft(List* list) {
     // 현재 노드 내에서 이동
     if (list->cur->idx > 0) {
         list->cur->idx--;
-        // 현재 위치의 문자가 '\n'이면 x,y 좌표 수정
+
+        // 커서 위치 수정
         if (list->cur->text[list->cur->idx] == '\n') {
-            // list->cur->idx--;
             list->x = findX(list);
             list->y--;
         }
@@ -486,10 +493,10 @@ void moveToLeft(List* list) {
     // 현재 위치가 text[0]이면, 이전노드로 이동
     else if (list->cur->prev != list->head) {
         list->cur = list->cur->prev;
-        list->cur->idx = list->cur->textLength - 1;
-        // 현재 위치의 문자가 '\n'이면 x를 한번더 감소시킴
+        list->cur->idx = list->cur->textLength;
+
+        // 커서 위치 수정
         if (list->cur->text[list->cur->idx] == '\n') {
-            // list->cur->idx--;
             list->x = findX(list);      // 윗 줄의 끝 idx 찾아가기
             list->y--;
         }
@@ -504,23 +511,22 @@ void moveToRight(List* list) {
 }
 
 int findX(List* list) {
-    int cursorX = 0;
-    int i;
     Node* tmp = list->cur;
+    int cnt = 0;
+    int i;
 
-    for (i = tmp->idx; i >=0 ; i--) {
-        if (tmp->text[i] == '\n') break;
-        cursorX++;
+    while (tmp != list->head) {
+        for (i = tmp->idx - 1; i >=0 ; i--) {
+            if (tmp->text[i] == '\n') {
+                return cnt;
+            }
+            cnt++;
+        }
 
         // 현재 노드에 '\n' 없으면 prev로 이동해서 이어서 탐색
-        if (i == 0 && tmp->prev != list->head) {
-            tmp = tmp->prev;
-            i = tmp->textLength - 1;
-            printf("\nch = %c, x = %d", tmp->text[i], cursorX);
-        }
+        tmp = tmp->prev;
     }
-    printf("\ncursorX = %d\n", cursorX);
-    return cursorX;
+    return cnt;
 }
 
 void showMessageBar(const char* message) {
@@ -553,6 +559,9 @@ void delByBackspace(List* list) {
             list->cur = list->cur->prev;
             list->cur->idx = list->cur->textLength - 1;
         }
+        else {
+            return;
+        }
     }
     else {
         list->cur->idx--;      // idx는 현재 입력할 위치를 저장하고 있으므로, 이전 위치로 수정
@@ -576,15 +585,6 @@ void delByBackspace(List* list) {
 void eraseChar(List* list) {
     int tmpIdx = list->cur->idx;
 
-    // 문자 하나 지우면 뒤에 문자들은 한 칸씩 당겨오기
-    while (tmpIdx < list->cur->textLength - 1) {
-        list->cur->text[tmpIdx] = list->cur->text[tmpIdx + 1];
-        tmpIdx++;
-    }
-
-    list->cur->text[tmpIdx] = '\0';
-    list->cur->textLength--;
-
     // 커서 값 변경
     if (list->cur->text[tmpIdx] == '\n') {
         list->x = findX(list);
@@ -593,4 +593,13 @@ void eraseChar(List* list) {
     else {
         list->x--;
     }
+
+    // 문자 하나 지우면 뒤에 문자들은 한 칸씩 당겨오기
+    while (tmpIdx < list->cur->textLength - 1) {
+        list->cur->text[tmpIdx] = list->cur->text[tmpIdx + 1];
+        tmpIdx++;
+    }
+
+    list->cur->text[tmpIdx] = '\0';
+    list->cur->textLength--;
 }
