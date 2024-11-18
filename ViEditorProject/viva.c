@@ -235,12 +235,14 @@ void showList(List* list) {
                 // Windows에서는 \n -> \r\n으로 출력해야 함
                 int i;
                 for (i = 0; i < current->textLength; i++) {
-                    if (current->text[i] == '\n') {
-                        printf("\r\n");
-                    }
-                    else {
-                        printf("%c", current->text[i]);
-                    }
+                    // if (current->text[i] == '\n') {
+                    //     printf("\r\n");
+                    // }
+                    // else {
+                    //     printf("%c", current->text[i]);
+                    // }
+                    printf("%c", current->text[i]);
+
                 }
             #else
                 printf("%s", current->text);
@@ -301,13 +303,13 @@ void showList(List* list) {
             }
             else {
                 chStr[0] = (char)ch;
-                if (ch == '\n') {
-                    list->x = 0;
-                    list->y++;
+                
+                // 윈도우에서는 엔터가 '\r'로 입력됨
+                if (ch == '\r') {
+                    textInsert(list, "\n");
+                    continue;
                 }
-                else {
-                    list->x++;
-                }
+                
                 textInsert(list, chStr);
             }
             showList(list);
