@@ -76,7 +76,7 @@ void listInit(List* list);                              // 리스트 초기화
 void listInsert(List* list, Node* newNode);             // 리스트에 노드 삽입
 void textInsert(List* list, char* str);                 // 노드에 텍스트 내용 삽입
 void readFile(FILE* fp, List* list);                    // 처음 파일을 열 때 파일 내용 읽어오기
-void showFile(List* list);                              // 리스트 내용 화면에 출력
+void showList(List* list);                              // 리스트 내용 화면에 출력
 void editFile(FILE* fp, List* list, int newFileCheck);  // 파일 수정 및 단축키에 대한 동작   
 void clearTerminal();                                   // 터미널 창 지우기
 void printCursor(List* list);                           // 화면에 커서 출력
@@ -134,7 +134,7 @@ int main(int argc, char* argv[]) {
 
     /* ----------------------- SHOW FILE ----------------------- */
     readFile(fp, &list);
-    showFile(&list);
+    showList(&list);
 
     /* ----------------------- EDIT FILE ----------------------- */
     editFile(fp, &list, newFileCheck);
@@ -224,18 +224,31 @@ void readFile(FILE* fp, List* list) {
 }
 
 // list 내용을 화면에 출력
-void showFile(List* list) {
+void showList(List* list) {
     clearTerminal();    // 파일 내용 출력하기 전에 터미널 지우기
 
     Node* current = list->head->next;       // 파일의 처음부터 출력하기 위해 cur 초기화
     
     while (current != list->tail) {
         if(current->textLength > 0) {
-            printf("%s", current->text);
+             #ifdef _WIN32
+                // Windows에서는 \n -> \r\n으로 출력해야 함
+                int i;
+                for (i = 0; i < current->textLength; i++) {
+                    if (current->text[i] == '\n') {
+                        printf("\r\n");
+                    }
+                    else {
+                        printf("%c", current->text[i]);
+                    }
+                }
+            #else
+                printf("%s", current->text);
+            #endif
         }
         current = current->next;
     }
-    // rewind(fp);     // 실행 후 커서는 파일 끝에 위치
+    printCursor(list);
 }
 
 // editFile() 따로 구현 (getch() 때문에)
@@ -272,7 +285,6 @@ void showFile(List* list) {
             }
             else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
                 fp = saveFile(fp, list, &newFileCheck);
-                showFile(list);
                 // bufferIdx = 0;
             }
             else if(ch == CTRLX) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
@@ -286,7 +298,6 @@ void showFile(List* list) {
             // }
             else if (ch == BACKSPACE1 || ch == BACKSPACE2) {
                 delByBackspace(list);
-                showFile(list);
             }
             else {
                 chStr[0] = (char)ch;
@@ -298,9 +309,8 @@ void showFile(List* list) {
                     list->x++;
                 }
                 textInsert(list, chStr);
-                showFile(list);
             }
-            printCursor(list);
+            showList(list);
         }
     }   
 #else
@@ -336,7 +346,7 @@ void showFile(List* list) {
             }
             else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
                 fp = saveFile(fp, list, &newFileCheck);
-                showFile(list);
+                showList(list);
                 // bufferIdx = 0;
             }
             else if(ch == CTRLX) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
@@ -350,7 +360,7 @@ void showFile(List* list) {
             // }
             else if (ch == BACKSPACE1 || ch == BACKSPACE2) {
                 delByBackspace(list);
-                showFile(list);
+                showList(list);
             }
             else {
                 chStr[0] = (char)ch;
@@ -362,7 +372,7 @@ void showFile(List* list) {
                     list->x++;
                 }
                 textInsert(list, chStr);
-                showFile(list);
+                showList(list);
             }
             printCursor(list);
         }
