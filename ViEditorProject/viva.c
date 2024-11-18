@@ -375,7 +375,7 @@ void showList(List* list) {
 #endif
 
 void printCursor(List* list) {
-    printf("\033[%d;%dH", list->y, list->x);
+    printf("\033[%d;%dH", list->y, list->x + 1);
 }
 
 void clearTerminal() {
