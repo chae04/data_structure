@@ -51,10 +51,10 @@
     #define DOWN 80
     #define BACKSPACE 8
 #else
-    #define UP 0x48
-    #define LEFT 0x4B
-    #define RIGHT 0x4D
-    #define DOWN 0x50
+    #define UP 65
+    #define DOWN 66
+    #define RIGHT 67
+    #define LEFT 68
     #define BACKSPACE 127
 #endif
 
@@ -322,16 +322,16 @@ void showList(List* list) {
                 if (ch == 91) { // '[' 입력
                     ch = getchar();
                     switch (ch) {
-                        case 'A': // 위 방향키
+                        case UP: // 위 방향키
                             printf("위 방향키 입력\n");
                             break;
-                        case 'B': // 아래 방향키
+                        case DOWN: // 아래 방향키
                             printf("아래 방향키 입력\n");
                             break;
                         case 'C': // 오른쪽 방향키
                             printf("오른쪽 방향키 입력\n");
                             break;
-                        case 'D': // 왼쪽 방향키
+                        case LEFT: // 왼쪽 방향키
                             moveToLeft(list);
                             break;
                         default:
@@ -354,7 +354,7 @@ void showList(List* list) {
             // else if(bufferIdx < BUFFER_SIZE - 1) {
             //     buffer[bufferIdx++] = ch;
             // }
-            else if (ch == BACKSPACE1 || ch == BACKSPACE2) {
+            else if (ch == BACKSPACE) {
                 delByBackspace(list);
                 showList(list);
             }
@@ -547,7 +547,17 @@ void setupFixedMessageBar(const char* message) {
 }
 
 void delByBackspace(List* list) {
-    list->cur->idx--;      // idx는 현재 입력할 위치를 저장하고 있으므로, 이전 위치로 수정
+    // 지울 문자로 idx 수정
+    if (list->cur->idx == 0) {
+        if (list->cur->prev != list->head) {
+            list->cur = list->cur->prev;
+            list->cur->idx = list->cur->textLength - 1;
+        }
+    }
+    else {
+        list->cur->idx--;      // idx는 현재 입력할 위치를 저장하고 있으므로, 이전 위치로 수정
+    }
+
     if (list->cur->idx > 0) {
         eraseChar(list);
     }
