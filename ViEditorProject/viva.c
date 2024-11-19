@@ -91,6 +91,8 @@ FILE* saveFile(FILE* fp, List* list, int* newCheck);    // 리스트 내용을 �
 void changeFileName(FILE* fp);                          // 파일명 변경
 void moveToLeft(List* list);                            // 왼쪽 방향키 동작
 void moveToRight(List* list);                           // 오른쪽 방향키 동작
+void moveToUp(List* list);                              // 위쪽 방향키 동작
+void moveToDown(List* list);                            // 아래쪽 방향키 동작
 int findX(List* list);                                  // X 좌표 찾기
 void delByBackspace(List* list);                        // backspace 동작
 void eraseChar(List* list);                             // 문자 하나 지우기
@@ -295,7 +297,8 @@ void showList(List* list) {
                         showList(list);
                         break;
                     case RIGHT:
-                        printf("오른쪽 방향키 입력\n");
+                        moveToRight(list);
+                        showList(list);
                         break;
                 }
             }
@@ -494,9 +497,6 @@ void changeFileName(FILE* fp) {
 }
 
 void moveToLeft(List* list) {
-    printf("\nBefore move - idx: %d, textLength: %d, text: '%s'\n", 
-           list->cur->idx, list->cur->textLength, list->cur->text);
-
     // 현재 노드 내에서 이동
     if (list->cur->idx > 0) {
         list->cur->idx--;
@@ -524,13 +524,44 @@ void moveToLeft(List* list) {
             list->x--;
         }
     }
-
-    printf("After move - idx: %d, textLength: %d, text: '%s'\n", 
-           list->cur->idx, list->cur->textLength, list->cur->text);
 }
 
 void moveToRight(List* list) {
-    list->cur->idx++;
+    // 현재 노드 내에서 이동
+    if (list->cur->idx < list->cur->textLength - 1) {
+        list->cur->idx++;
+
+        // 커서 위치 수정
+        if (list->cur->text[list->cur->idx] == '\n') {
+            list->x = 0;
+            list->y++;
+        }
+        else {
+            list->x++;
+        }
+    }
+    // text의 끝에 있으면 다음 노드로 이동
+    else if (list->cur->next != list->tail) {
+        list->cur = list->cur->next;
+        list->cur->idx = 0;
+
+        // 커서 위치 수정
+        if (list->cur->text[list->cur->idx] == '\n') {
+            list->x = 0;
+            list->y++;
+        }
+        else {
+            list->x++;
+        }
+    }
+}
+
+void moveToUp(List* list) {
+    
+}
+
+void moveToDown(List* list) {
+
 }
 
 int findX(List* list) {
