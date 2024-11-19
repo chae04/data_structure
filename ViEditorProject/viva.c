@@ -350,7 +350,7 @@ void showList(List* list) {
                     ch = getchar();
                     switch (ch) {
                         case UP: // 위 방향키
-                            printf("위 방향키 입력\n");
+                            moveToUp(list);
                             break;
                         case DOWN: // 아래 방향키
                             printf("아래 방향키 입력\n");
@@ -527,7 +527,7 @@ void moveToRight(List* list) {
         if (list->cur->text[list->cur->idx - 1] == '\n') {
             list->x = 0;
             list->y++;
-        }
+        } 
         else {
             list->x++;
         }
@@ -535,21 +535,46 @@ void moveToRight(List* list) {
     // text의 끝에 있으면 다음 노드로 이동
     else if (list->cur->next != list->tail) {
         list->cur = list->cur->next;
-        list->cur->idx = 0;
+        list->cur->idx = 1;
 
         // 커서 위치 수정
-        if (list->cur->text[list->cur->idx] == '\n') {
-            list->x = 0;
-            list->y++;
-        }
-        else {
-            list->x++;
+        if (list->cur->textLength > 0) {
+            if (list->cur->text[0] == '\n') {
+                list->x = 0;
+                list->y++;
+            } 
+            else {
+                list->x++;
+            }
         }
     }
 }
 
 void moveToUp(List* list) {
-    
+    int tmpX = list->x;
+    int tmpY = list->y;
+    int upLineX = findX(list);
+
+    if (tmpY > 1) {
+        if (tmpX > upLineX) {
+            list->x = upLineX;
+        }
+        list->y = tmpY - 1;
+
+        while (list->cur != list->head && list->cur->text[list->cur->idx] != '\n') {
+            if (list->cur->idx < 0) {
+                list->cur = list->cur->prev;
+                list->cur->idx = list->cur->textLength - 1;
+            }
+            else {
+                list->cur->idx--;
+            }
+        }
+    }
+    // else {
+    //     list->x = 0;
+    //     list->y = 1;
+    // }
 }
 
 void moveToDown(List* list) {
