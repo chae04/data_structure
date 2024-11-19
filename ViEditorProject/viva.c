@@ -543,7 +543,7 @@ void moveToRight(List* list) {
             list->y++;
         }
         else {
-            list->x++;
+            // list->x++;
         }
     }
 }
