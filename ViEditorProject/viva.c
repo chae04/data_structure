@@ -294,11 +294,11 @@ void showList(List* list) {
                         break;
                     case LEFT:
                         moveToLeft(list);
-                        showList(list);
+                        printCursor(list);
                         break;
                     case RIGHT:
                         moveToRight(list);
-                        showList(list);
+                        printCursor(list);
                         break;
                 }
             }
@@ -543,7 +543,7 @@ void moveToRight(List* list) {
             list->y++;
         }
         else {
-            // list->x++;
+            list->x++;
         }
     }
 }
