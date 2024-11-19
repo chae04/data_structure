@@ -204,24 +204,41 @@ void textInsert(List* list, char* str) {
     int i, tmpIdx;
     for (i = 0; i < strlen(str); i++) {
         ch = str[i];
-        tmpIdx = list->cur->idx;
-        // text 크기를 초과하면 새 노드 만들기
-        if (list->cur->textLength >= BUFFER_SIZE - 1) {
-            listInsert(list, makeNewTextNode());
-            tmpIdx = 0;
+        tmpIdx = list->cur->textLength;
+
+        // 현재 노드 text의 끝에 문자 삽입
+        if (list->cur->idx == list->cur->textLength) {
+            // text 크기를 초과하면 새 노드 만들기
+            if (list->cur->textLength > BUFFER_SIZE - 2) {
+                listInsert(list, makeNewTextNode());
+            } 
         }
-        
-        // 중간에 문자 삽입되면 뒤에 문자들은 한칸씩 뒤로 밀기
-        while (tmpIdx < list->cur->textLength) {
-            list->cur->text[tmpIdx + 1] = list->cur->text[tmpIdx];
-            tmpIdx++;
+        // text의 크기 초과없이 중간에 문자 삽입
+        else if (list->cur->textLength < BUFFER_SIZE - 1){
+            // 입력위치부터 뒤에 문자들은 한칸씩 밀기
+            for (int j = list->cur->textLength; j > list->cur->idx; j--) {
+                list->cur->text[j] = list->cur->text[j - 1];
+            }
+        }
+        // text의 크기 초과 및 문자 중간 삽입 => 새 노드 만들어서 문자 밀기
+        else {
+            listInsert(list, makeNewTextNode());
+            list->cur = list->cur->prev;        // 입력 위치 유지하기 위해 cur 수정
+
+            for (int j = list->cur->idx; j < list->cur->textLength; j++) {
+                list->cur->next->text[list->cur->next->idx] = list->cur->text[j];
+                list->cur->next->idx++; 
+                list->cur->next->textLength++;
+                list->cur->textLength--;
+                list->cur->text[j] = '\0';
+            }
         }
 
         list->cur->text[list->cur->idx] = ch;
         list->cur->idx++;
         list->cur->textLength++;
 
-        
+        // 커서 위치 수정
         if (ch == '\n') {
             list->x = 0;
             list->y++;
@@ -335,7 +352,7 @@ void showList(List* list) {
                         case DOWN: // 아래 방향키
                             printf("아래 방향키 입력\n");
                             break;
-                        case 'C': // 오른쪽 방향키
+                        case RIGHT: // 오른쪽 방향키
                             printf("오른쪽 방향키 입력\n");
                             break;
                         case LEFT: // 왼쪽 방향키
@@ -477,6 +494,9 @@ void changeFileName(FILE* fp) {
 }
 
 void moveToLeft(List* list) {
+    printf("\nBefore move - idx: %d, textLength: %d, text: '%s'\n", 
+           list->cur->idx, list->cur->textLength, list->cur->text);
+
     // 현재 노드 내에서 이동
     if (list->cur->idx > 0) {
         list->cur->idx--;
@@ -493,17 +513,20 @@ void moveToLeft(List* list) {
     // 현재 위치가 text[0]이면, 이전노드로 이동
     else if (list->cur->prev != list->head) {
         list->cur = list->cur->prev;
-        list->cur->idx = list->cur->textLength;
-
+        list->cur->idx = list->cur->textLength - 1;
+        
         // 커서 위치 수정
         if (list->cur->text[list->cur->idx] == '\n') {
-            list->x = findX(list);      // 윗 줄의 끝 idx 찾아가기
+            list->x = findX(list);
             list->y--;
         }
         else {
             list->x--;
         }
     }
+
+    printf("After move - idx: %d, textLength: %d, text: '%s'\n", 
+           list->cur->idx, list->cur->textLength, list->cur->text);
 }
 
 void moveToRight(List* list) {
