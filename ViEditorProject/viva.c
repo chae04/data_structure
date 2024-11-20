@@ -204,48 +204,58 @@ void listInsert(List* list, Node* newNode) {
 void textInsert(List* list, char* str) {
     char ch;
     int i, j;
+
     for (i = 0; i < strlen(str); i++) {
         ch = str[i];
 
         // 현재 노드 text의 끝에 문자 삽입
         if (list->cur->idx >= list->cur->textLength) {
             // text 크기를 초과하면 새 노드 만들기
-            if (list->cur->textLength > BUFFER_SIZE - 2) {
+            if (list->cur->textLength >= BUFFER_SIZE - 1) {
                 listInsert(list, makeNewTextNode());
-            } 
+            }
         }
+
         // text의 크기 초과없이 중간에 문자 삽입
-        else if (list->cur->textLength < BUFFER_SIZE - 1){
+        if (list->cur->textLength < BUFFER_SIZE - 1) {
             // 입력위치부터 뒤에 문자들은 한칸씩 밀기
             for (j = list->cur->textLength; j > list->cur->idx; j--) {
                 list->cur->text[j] = list->cur->text[j - 1];
             }
-        }
+            // 현재 인덱스에 문자 삽입
+            list->cur->text[list->cur->idx] = ch;
+            list->cur->idx++;
+            list->cur->textLength++;
+        } 
         // text의 크기 초과 및 문자 중간 삽입 -> 새 노드 만들어서 문자 밀기
         else {
-            listInsert(list, makeNewTextNode());
-            list->cur = list->cur->prev;        // 입력 위치 유지하기 위해 cur 수정
+            // 새 노드 생성 및 삽입
+            Node* newNode = makeNewTextNode();
+            listInsert(list, newNode);
+            list->cur = list->cur->prev; // 입력 위치 유지하기 위해 cur 수정
 
+            // 현재 노드의 텍스트를 새로운 노드로 이동
             for (j = list->cur->idx; j < list->cur->textLength; j++) {
-                list->cur->next->text[list->cur->next->idx] = list->cur->text[j];
-                list->cur->next->idx++; 
-                list->cur->next->textLength++;
-                list->cur->text[j] = '\0';
+                newNode->text[newNode->idx] = list->cur->text[j];
+                newNode->idx++;
+                newNode->textLength++;
             }
 
-            list->cur->textLength = list->cur->idx + 1;
-        }
+            // 현재 노드의 텍스트를 비우고 길이 조정
+            list->cur->textLength = list->cur->idx; // 현재 노드의 길이를 현재 인덱스로 설정
+            memset(list->cur->text + list->cur->idx, 0, BUFFER_SIZE - list->cur->idx); // 나머지 텍스트 비우기
 
-        list->cur->text[list->cur->idx] = ch;
-        list->cur->idx++;
-        list->cur->textLength++;
+            // 새 노드에 문자 삽입
+            newNode->text[newNode->idx] = ch;
+            newNode->idx++;
+            newNode->textLength++;
+        }
 
         // 커서 위치 수정
         if (ch == '\n') {
             list->x = 0;
             list->y++;
-        }
-        else {
+        } else {
             list->x++;
         }
     }
@@ -397,6 +407,7 @@ void showList(List* list) {
 
 void printCursor(List* list) {
     printf("\033[%d;%dH", list->y, list->x + 1);
+    // printf("\n\n\n\n\n\n\nc = %c, idx = %d, textLength = %d, x = %d, y = %d          \n", list->cur->text[list->cur->idx], list->cur->idx, list->cur->textLength, list->x, list->y);  
 }
 
 void clearTerminal() {
@@ -520,7 +531,7 @@ void moveToLeft(List* list) {
 
 void moveToRight(List* list) {
     // 현재 노드 내에서 이동
-    if (list->cur->idx < list->cur->textLength) {
+    if (list->cur->idx < list->cur->textLength - 1) {
         list->cur->idx++;
 
         // 커서 위치 수정
@@ -534,12 +545,13 @@ void moveToRight(List* list) {
     }
     // text의 끝에 있으면 다음 노드로 이동
     else if (list->cur->next != list->tail) {
+        char ch = list->cur->text[list->cur->idx];
         list->cur = list->cur->next;
-        list->cur->idx = 1;
+        list->cur->idx = 0;
 
         // 커서 위치 수정
         if (list->cur->textLength > 0) {
-            if (list->cur->text[0] == '\n') {
+            if (ch == '\n') {
                 list->x = 0;
                 list->y++;
             } 
@@ -551,30 +563,28 @@ void moveToRight(List* list) {
 }
 
 void moveToUp(List* list) {
-    int tmpX = list->x;
-    int tmpY = list->y;
-    int upLineX = findX(list);
+    int curLineX = list->x;     // 이동 전 x좌표 저장
+    int i;
 
-    if (tmpY > 1) {
-        if (tmpX > upLineX) {
-            list->x = upLineX;
+    // 첫번째 줄이 아니면
+    if (list->y > 1) {
+        // 윗 줄의 끝으로 이동
+        for(i = 0; i <= curLineX; i++) {
+            moveToLeft(list);
         }
-        list->y = tmpY - 1;
-
-        while (list->cur != list->head && list->cur->text[list->cur->idx] != '\n') {
-            if (list->cur->idx < 0) {
-                list->cur = list->cur->prev;
-                list->cur->idx = list->cur->textLength - 1;
-            }
-            else {
-                list->cur->idx--;
+        if (findX(list) > curLineX) {
+            for (i = 0; i <= findX(list) - curLineX; i++) {
+                moveToLeft(list);
             }
         }
+    } 
+    else {
+        // 첫 번째 줄일 경우 파일의 처음으로 이동
+        list->x = 0;
+        list->y = 1;
+        list->cur = list->head->next;
+        list->cur->idx = 0;
     }
-    // else {
-    //     list->x = 0;
-    //     list->y = 1;
-    // }
 }
 
 void moveToDown(List* list) {
