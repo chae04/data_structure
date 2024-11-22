@@ -74,6 +74,7 @@ typedef struct list {
     Node* cur;
     int x;      // 커서 위치 저장 변수
     int y;
+    int maxLine;    // 저장된 줄 수
 } List;
 
 /* ----------------------- FUNCTION ----------------------- */
@@ -94,6 +95,7 @@ void moveToRight(List* list);                           // 오른쪽 방향키 �
 void moveToUp(List* list);                              // 위쪽 방향키 동작
 void moveToDown(List* list);                            // 아래쪽 방향키 동작
 int findX(List* list);                                  // X 좌표 찾기
+int tmpLineLength(List* list);                          // 현재 라인의 문자길이 찾기
 void delByBackspace(List* list);                        // backspace 동작
 void eraseChar(List* list);                             // 문자 하나 지우기
 
@@ -189,6 +191,7 @@ void listInit(List* list) {
 
     list->x = 0;
     list->y = 1;
+    list->maxLine = 1;
 }
 
 void listInsert(List* list, Node* newNode) {
@@ -244,6 +247,7 @@ void textInsert(List* list, char* str) {
         if (ch == '\n') {
             list->x = 0;
             list->y++;
+            list->maxLine++;
         }
         else {
             list->x++;
@@ -353,7 +357,7 @@ void showList(List* list) {
                             moveToUp(list);
                             break;
                         case DOWN: // 아래 방향키
-                            printf("아래 방향키 입력\n");
+                            moveToDown(list);
                             break;
                         case RIGHT: // 오른쪽 방향키
                             moveToRight(list);
@@ -397,7 +401,8 @@ void showList(List* list) {
 
 void printCursor(List* list) {
     printf("\033[%d;%dH", list->y, list->x + 1);
-    // printf("\n\n\n\n\n\n\nc = %c, idx = %d, textLength = %d, x = %d, y = %d          \n", list->cur->text[list->cur->idx], list->cur->idx, list->cur->textLength, list->x, list->y);  
+    // printf("\n\n\n\n\n\n\nc = %c, idx = %d, textLength = %d, x = %d, y = %d, lineLength = %d         \n", 
+    // list->cur->text[list->cur->idx], list->cur->idx, list->cur->textLength, list->x, list->y, tmpLineLength(list));  
 }
 
 void clearTerminal() {
@@ -562,6 +567,7 @@ void moveToUp(List* list) {
         for(i = 0; i <= curLineX; i++) {
             moveToLeft(list);
         }
+        // x좌표에 해당하는 idx 찾아가기
         if (findX(list) > curLineX) {
             for (i = 0; i <= findX(list) - curLineX; i++) {
                 moveToLeft(list);
@@ -578,9 +584,31 @@ void moveToUp(List* list) {
 }
 
 void moveToDown(List* list) {
+    int lineLength = tmpLineLength(list);
+    int i;
 
+    // 마지막 줄이 아니면
+    if (list->y <= list->maxLine) {
+        list->y++;
+
+        for (i = 0; i < lineLength; i++) {
+            list->cur->idx++;
+            if (list->cur->idx >= list->cur->textLength) {
+                list->cur = list->cur->next;
+                list->cur->idx = 0;
+            }
+            if (list->cur == list->tail) break;
+        }
+    }
+    // 마지막줄이면 파일 끝으로 이동
+    else {
+        list->x = tmpLineLength(list);
+        list->cur = list->tail->prev;
+        list->cur->idx = list->cur->textLength;
+    }
 }
 
+// 현재 idx를 기준으로 앞에 있는 \n까지 탐색 (현재 idx의 x좌표 위치)
 int findX(List* list) {
     Node* tmp = list->cur;
     int cnt = 0;
@@ -596,6 +624,25 @@ int findX(List* list) {
 
         // 현재 노드에 '\n' 없으면 prev로 이동해서 이어서 탐색
         tmp = tmp->prev;
+    }
+    return cnt;
+}
+
+// 현재 idx가 위치한 라인의 길이
+int tmpLineLength(List* list) {
+    Node* tmp = list->cur;
+    int cnt = findX(list);
+    int i;
+
+    while (tmp != list->tail) {
+        for (i = tmp->idx; i < tmp->textLength; i++) {
+            if (tmp->text[i] == '\n') {
+                return cnt;
+            }
+            cnt++;
+        }
+        // 현재 노드에 '\n' 없으면 next로 이동해서 이어서 탐색
+        tmp = tmp->next;
     }
     return cnt;
 }
@@ -660,6 +707,7 @@ void eraseChar(List* list) {
     if (list->cur->text[tmpIdx] == '\n') {
         list->x = findX(list);
         list->y--;
+        list->maxLine--;
     }
     else {
         list->x--;
