@@ -38,7 +38,7 @@
     }
 #endif
 
-#define BUFFER_SIZE 1024
+#define BUFFER_SIZE 5
 #define FILENAMELENGTH 20
 #define CTRLG 7 //19
 #define CTRLX 24 //17
