@@ -38,7 +38,7 @@
     }
 #endif
 
-#define BUFFER_SIZE 5
+#define BUFFER_SIZE 1024
 #define FILENAMELENGTH 20
 #define CTRLG 7 //19
 #define CTRLX 24 //17
@@ -291,10 +291,12 @@ void showList(List* list) {
                 ch = getch();  // 두 번째 바이트 읽기
                 switch(ch) {
                     case UP:
-                        printf("위 방향키 입력\n");
+                        moveToUp(list);
+                        printCursor(list);
                         break;
                     case DOWN:
-                        printf("아래 방향키 입력\n");
+                        moveToDown(list);
+                        printCursor(list);
                         break;
                     case LEFT:
                         moveToLeft(list);
@@ -558,18 +560,20 @@ void moveToRight(List* list) {
 }
 
 void moveToUp(List* list) {
-    int curLineX = list->x;     // 이동 전 x좌표 저장
+    int curX = list->x;     // 이동 전 x좌표 저장
+    int moveCnt;    // 윗줄로 이동 후, 왼쪽으로 이동할 횟수
     int i;
 
     // 첫번째 줄이 아니면
     if (list->y > 1) {
         // 윗 줄의 끝으로 이동
-        for(i = 0; i <= curLineX; i++) {
+        for(i = 0; i <= curX; i++) {
             moveToLeft(list);
         }
         // x좌표에 해당하는 idx 찾아가기
-        if (findX(list) > curLineX) {
-            for (i = 0; i <= findX(list) - curLineX; i++) {
+        moveCnt = list->x - curX;
+        if (list->x > curX) {
+            for (i = 0; i < moveCnt; i++) {
                 moveToLeft(list);
             }
         }
@@ -588,7 +592,7 @@ void moveToDown(List* list) {
     int i;
 
     // 마지막 줄이 아니면
-    if (list->y <= list->maxLine) {
+    if (list->y < list->maxLine) {
         list->y++;
 
         for (i = 0; i < lineLength; i++) {
@@ -609,6 +613,7 @@ void moveToDown(List* list) {
 }
 
 // 현재 idx를 기준으로 앞에 있는 \n까지 탐색 (현재 idx의 x좌표 위치)
+// moveToLeft()에서 사용
 int findX(List* list) {
     Node* tmp = list->cur;
     int cnt = 0;
@@ -629,6 +634,7 @@ int findX(List* list) {
 }
 
 // 현재 idx가 위치한 라인의 길이
+// moveToDown()에서 사용
 int tmpLineLength(List* list) {
     Node* tmp = list->cur;
     int cnt = findX(list);
