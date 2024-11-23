@@ -38,7 +38,7 @@
     }
 #endif
 
-#define BUFFER_SIZE 5
+#define BUFFER_SIZE 1024
 #define FILENAMELENGTH 20
 #define CTRLG 7 //19
 #define CTRLX 24 //17
@@ -528,7 +528,7 @@ void moveToLeft(List* list) {
 
 void moveToRight(List* list) {
     // 현재 노드 내에서 이동
-    if (list->cur->idx < list->cur->textLength - 1) {
+    if (list->cur->idx < list->cur->textLength) {
         list->cur->idx++;
 
         // 커서 위치 수정
@@ -588,20 +588,17 @@ void moveToUp(List* list) {
 }
 
 void moveToDown(List* list) {
-    int lineLength = tmpLineLength(list);
+    int lineLength = tmpLineLength(list);   // 현재 라인의 길이
+    int curX = list->x;     // 이동 전 x좌표 저장
     int i;
 
     // 마지막 줄이 아니면
     if (list->y < list->maxLine) {
-        list->y++;
-
-        for (i = 0; i < lineLength; i++) {
-            list->cur->idx++;
-            if (list->cur->idx >= list->cur->textLength) {
-                list->cur = list->cur->next;
-                list->cur->idx = 0;
-            }
-            if (list->cur == list->tail) break;
+        for (i = 0; i < lineLength - curX; i++) {
+            moveToRight(list);
+        }
+        for (i = 0; i <= curX; i++) {
+            moveToRight(list);
         }
     }
     // 마지막줄이면 파일 끝으로 이동
