@@ -356,6 +356,7 @@ void showList(List* list) {
 #else
     void editFile(FILE* fp, List* list, int newFileCheck) {
         int ch;
+        int saveCheck = 0;      // 0이면 수정 내용이 저장된 상태, 1이면 수정 내용이 저장되지 않은 상탠
         char chStr[2] = {0};
 
         while(1) {
@@ -386,11 +387,20 @@ void showList(List* list) {
             }
             else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
                 fp = saveFile(fp, list, &newFileCheck);
-                // showList(list);
-                // bufferIdx = 0;
+                saveCheck = 0;
             }
             else if(ch == CTRLX) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
-                break;
+                if (saveCheck == 0) {
+                    break;
+                }
+                else {
+                    int currentRow, currentCol;
+                    getCursorPosition(&currentRow, &currentCol);
+                    moveCursorToBottom();
+                    printf("Changes have not been saved. Press Ctrl+X to exit without saving");
+                    setCursorPosition(currentRow, currentCol);
+                    saveCheck = 0;
+                }
             } 
             else if(ch == CTRLF) {  // ctrl-f
                 printf("찾는 중입니다.\n");
@@ -406,6 +416,7 @@ void showList(List* list) {
                 chStr[0] = (char)ch;
                 textInsert(list, chStr);
                 showList(list);
+                saveCheck = 1;
             }
             printCursor(list);      // 한 동작 할 때마다 커서 위치 출력
         }
