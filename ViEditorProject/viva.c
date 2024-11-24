@@ -2,8 +2,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-// #include "curses.h"
-// #include <pdcurses.h>
 
 #ifdef _WIN32
     #include <windows.h>
@@ -101,6 +99,10 @@ void eraseChar(List* list);                             // 문자 하나 지우�
 
 void showMessageBar(const char* message);               // 메시지바 출력
 void setupFixedMessageBar(const char* message);         // 메시지바 고정
+int getTerminalRows();                                  // 터미널 높이 반환
+void moveCursorToBottom(void);                          // 커서를 터미널 맨 아래로 이동       
+void getCursorPosition(int* row, int* col);             // 커서 위치 반환
+void setCursorPosition(int row, int col);               // 커서 위치 설정    
 
 /* ------------------------- MAIN ------------------------- */
 
@@ -282,6 +284,7 @@ void showList(List* list) {
 #ifdef _WIN32
     void editFile(FILE* fp, List* list, int newFileCheck) {
         int ch;
+        int saveCheck = 0;      // 0이면 수정 내용이 저장된 상태, 1이면 수정 내용이 저장되지 않은 상태
         char chStr[2] = {0};
 
         while(1) {
@@ -310,18 +313,25 @@ void showList(List* list) {
             }
             else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
                 fp = saveFile(fp, list, &newFileCheck);
-                // showList(list);
-                // bufferIdx = 0;
+                saveCheck = 0;          // 파일 저장했음을 표시
             }
             else if(ch == CTRLX) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
-                break;
+                if (saveCheck == 0) {
+                    break;
+                }
+                else {
+                    int currentRow, currentCol;
+                    getCursorPosition(&currentRow, &currentCol);    
+                    moveCursorToBottom();
+                    printf("Changes have not been saved. Press Ctrl+X to exit without saving");
+                    setCursorPosition(currentRow, currentCol);
+                    saveCheck = 0;
+                    continue;
+                }
             } 
             else if(ch == CTRLF) {  // ctrl-f
                 printf("찾는 중입니다.\n");
             }
-            // else if(bufferIdx < BUFFER_SIZE - 1) {
-            //     buffer[bufferIdx++] = ch;
-            // }
             else if (ch == BACKSPACE) {
                 delByBackspace(list);
                 showList(list);
@@ -337,6 +347,7 @@ void showList(List* list) {
                     textInsert(list, chStr);
                 }
 
+                saveCheck = 1;      // 파일 수정했음을 표시
                 showList(list);
             }
             printCursor(list);      // 한 동작 할 때마다 커서 위치 출력
@@ -724,4 +735,56 @@ void eraseChar(List* list) {
 
     list->cur->text[tmpIdx] = '\0';
     list->cur->textLength--;
+}
+
+int getTerminalRows() {
+    #ifdef _WIN32
+        CONSOLE_SCREEN_BUFFER_INFO csbi;
+        GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &csbi);
+        return csbi.srWindow.Bottom - csbi.srWindow.Top + 1;
+    #else
+        struct winsize w;
+        ioctl(STDOUT_FILENO, TIOCGWINSZ, &w);
+        return w.ws_row;
+    #endif
+}
+
+void moveCursorToBottom(void) {
+    #ifdef _WIN32
+        CONSOLE_SCREEN_BUFFER_INFO csbi;
+        HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+        GetConsoleScreenBufferInfo(hConsole, &csbi);
+        COORD pos = {0, csbi.srWindow.Bottom};
+        SetConsoleCursorPosition(hConsole, pos);
+    #else
+        printf("\033[%d;0H", getTerminalRows());
+    #endif
+}
+
+void getCursorPosition(int* row, int* col) {
+    #ifdef _WIN32
+        CONSOLE_SCREEN_BUFFER_INFO csbi;
+        GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &csbi);
+        *row = csbi.dwCursorPosition.Y;
+        *col = csbi.dwCursorPosition.X;
+    #else
+        char buf[32];
+        unsigned int i = 0;
+        printf("\033[6n");
+        for (i = 0; i < sizeof(buf) - 1; i++) {
+            buf[i] = getchar();
+            if (buf[i] == 'R') break;
+        }
+        buf[i] = '\0';
+        sscanf(buf, "\033[%d;%dR", row, col);
+    #endif
+}
+
+void setCursorPosition(int row, int col) {
+    #ifdef _WIN32
+        COORD pos = {col, row};
+        SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), pos);
+    #else
+        printf("\033[%d;%dH", row + 1, col + 1);
+    #endif
 }
