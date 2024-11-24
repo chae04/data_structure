@@ -36,7 +36,7 @@
     }
 #endif
 
-#define BUFFER_SIZE 5
+#define BUFFER_SIZE 1024
 #define FILENAMELENGTH 20
 #define CTRLG 7 //19
 #define CTRLX 24 //17
@@ -312,6 +312,7 @@ void showList(List* list) {
                 }
             }
             else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
+                showList(list);
                 fp = saveFile(fp, list, &newFileCheck);
                 saveCheck = 0;          // 파일 저장했음을 표시
             }
@@ -469,6 +470,8 @@ FILE* saveFile(FILE* fp, List* list, int* newCheck) {
 
 void changeFileName(FILE* fp) {
     char newFileName[FILENAMELENGTH];
+    int currentRow, currentCol;
+    // getCursorPosition(&currentRow, &currentCol);
 
     #ifdef _WIN32
     #else
@@ -485,7 +488,8 @@ void changeFileName(FILE* fp) {
 
     fclose(fp);
 
-    printf("\nPlease enter the file name: ");
+    moveCursorToBottom();
+    printf("Please enter the file name: ");
 
     // 파일명 입력받기
     if (fgets(newFileName, sizeof(newFileName), stdin) == NULL) {
