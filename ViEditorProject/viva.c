@@ -267,6 +267,7 @@ void readFile(FILE* fp, List* list) {
 
 // list 내용을 화면에 출력
 void showList(List* list) {
+    int currentRow, currentCol;
     clearTerminal();    // 파일 내용 출력하기 전에 터미널 지우기
 
     Node* current = list->head->next;       // 파일의 처음부터 출력하기 위해 cur 초기화
@@ -278,6 +279,12 @@ void showList(List* list) {
         current = current->next;
     }
     printCursor(list);
+
+    // 메시지바 출력
+    getCursorPosition(&currentRow, &currentCol);
+    moveCursorToBottom();
+    printf("HELP: Ctrl-G = save | Ctrl-X = quit | Ctrl-F = find");
+    setCursorPosition(currentRow, currentCol);
 }
 
 // editFile() 따로 구현
