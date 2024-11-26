@@ -121,9 +121,9 @@ int main(int argc, char* argv[]) {
 
     FILE* fp = NULL;
     int newFileCheck = 0;
-    List list; listInit(&list);
+    List* list; listInit(list);
 
-    listInsert(&list, makeNewTextNode());
+    listInsert(list, makeNewTextNode());
 
     /* ----------------------- OPEN FILE ----------------------- */
     // 파일명 지정 X, 새 파일 생성 및 열기
@@ -149,12 +149,12 @@ int main(int argc, char* argv[]) {
     }
 
     /* ----------------------- SHOW FILE ----------------------- */
-    readFile(fp, &list);
-    showList(&list);
-    printMessageBar(&list);
+    readFile(fp, list);
+    showList(list);
+    printMessageBar(list);
 
     /* ----------------------- EDIT FILE ----------------------- */
-    editFile(fp, &list, newFileCheck);
+    editFile(fp, list, newFileCheck);
     clearTerminal();
 
 
@@ -236,10 +236,9 @@ void textInsert(List* list, char* str) {
                 list->cur->next->text[list->cur->next->idx] = list->cur->text[j];
                 list->cur->next->idx++; 
                 list->cur->next->textLength++;
+                list->cur->textLength--;
                 list->cur->text[j] = '\0';
             }
-
-            list->cur->textLength = list->cur->idx + 1;
         }
 
         list->cur->text[list->cur->idx] = ch;
