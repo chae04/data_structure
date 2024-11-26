@@ -36,7 +36,7 @@
     }
 #endif
 
-#define BUFFER_SIZE 1024
+#define BUFFER_SIZE 5
 #define FILENAMELENGTH 20
 #define CTRLG 7 //19
 #define CTRLX 24 //17
@@ -98,11 +98,13 @@ void delByBackspace(List* list);                        // backspace 동작
 void eraseChar(List* list);                             // 문자 하나 지우기
 
 void showMessageBar(const char* message);               // 메시지바 출력
-void setupFixedMessageBar(const char* message);         // 메시지바 고정
 int getTerminalRows();                                  // 터미널 높이 반환
 void moveCursorToBottom(void);                          // 커서를 터미널 맨 아래로 이동       
 void getCursorPosition(int* row, int* col);             // 커서 위치 반환
-void setCursorPosition(int row, int col);               // 커서 위치 설정    
+void setCursorPosition(int row, int col);               // 커서 위치 설정   
+void moveCursorToSecondLastLine(void);                  // 커서를 터미널 맨 아래에서 두번째로 이동
+
+char fileName[FILENAMELENGTH] = "NoName";               // 파일명 기본값 "NoName"
 
 /* ------------------------- MAIN ------------------------- */
 
@@ -134,7 +136,8 @@ int main(int argc, char* argv[]) {
     }
     // 사용자 지정 파일 열기
     else if(argc == 2) {
-        fp = fopen(argv[1], "r+");
+        strcpy(fileName, argv[1]);
+        fp = fopen(fileName, "r+");
     }
     // 명령 오류
     else {
@@ -282,7 +285,8 @@ void showList(List* list) {
 
     // 메시지바 출력
     getCursorPosition(&currentRow, &currentCol);
-    moveCursorToBottom();
+    moveCursorToSecondLastLine();
+    printf("[%s] - %d | %d/%d\n", fileName, list->maxLine, list->x, list->y);
     printf("HELP: Ctrl-G = save | Ctrl-X = quit | Ctrl-F = find");
     setCursorPosition(currentRow, currentCol);
 }
@@ -302,24 +306,19 @@ void showList(List* list) {
                 switch(ch) {
                     case UP:
                         moveToUp(list);
-                        printCursor(list);
                         break;
                     case DOWN:
                         moveToDown(list);
-                        printCursor(list);
                         break;
                     case LEFT:
                         moveToLeft(list);
-                        printCursor(list);
                         break;
                     case RIGHT:
                         moveToRight(list);
-                        printCursor(list);
                         break;
                 }
             }
             else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
-                showList(list);
                 fp = saveFile(fp, list, &newFileCheck);
                 saveCheck = 0;          // 파일 저장했음을 표시
             }
@@ -342,7 +341,6 @@ void showList(List* list) {
             }
             else if (ch == BACKSPACE) {
                 delByBackspace(list);
-                showList(list);
             }
             else {
                 chStr[0] = (char)ch;
@@ -356,9 +354,8 @@ void showList(List* list) {
                 }
 
                 saveCheck = 1;      // 파일 수정했음을 표시
-                showList(list);
             }
-            printCursor(list);      // 한 동작 할 때마다 커서 위치 출력
+            showList(list);
         }
     }   
 #else
@@ -418,15 +415,13 @@ void showList(List* list) {
             // }
             else if (ch == BACKSPACE) {
                 delByBackspace(list);
-                showList(list);
             }
             else {
                 chStr[0] = (char)ch;
                 textInsert(list, chStr);
-                showList(list);
                 saveCheck = 1;
             }
-            printCursor(list);      // 한 동작 할 때마다 커서 위치 출력
+            showList(list);
         }
     }   
 #endif
@@ -700,12 +695,6 @@ void showMessageBar(const char* message) {
     fflush(stdout);
 }
 
-void setupFixedMessageBar(const char* message) {
-    // 프로그램 실행 중 메시지 바를 항상 표시
-    printf("\033[2J\033[H"); // 터미널 전체 지우기 및 커서를 초기화
-    showMessageBar(message);
-}
-
 void delByBackspace(List* list) {
     // 지울 문자로 idx 수정
     if (list->cur->idx == 0) {
@@ -807,6 +796,28 @@ void setCursorPosition(int row, int col) {
         COORD pos = {col, row};
         SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), pos);
     #else
-        printf("\033[%d;%dH", row + 1, col + 1);
+        printf("\033[%d;%dH", row, col);
+    #endif
+}
+
+void moveCursorToSecondLastLine(void) {
+    #ifdef _WIN32
+        // Windows: 콘솔의 정보를 가져와 커서를 아래에서 두 번째 줄로 이동
+        CONSOLE_SCREEN_BUFFER_INFO csbi;
+        HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+        if (GetConsoleScreenBufferInfo(hConsole, &csbi)) {
+            COORD pos = {0, csbi.srWindow.Bottom - 1}; // 아래에서 두 번째 줄로 이동
+            SetConsoleCursorPosition(hConsole, pos);
+        } else {
+            printf("Error: Unable to get console buffer info.\n");
+        }
+    #else
+        // Unix 계열: 터미널 크기를 가져와 아래에서 두 번째 줄로 이동
+        struct winsize w;
+        if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &w) != -1) {
+            printf("\033[%d;1H", w.ws_row - 1); // 아래에서 두 번째 줄의 첫 번째 열로 이동
+        } else {
+            perror("Error: Unable to get terminal size");
+        }
     #endif
 }
