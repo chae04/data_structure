@@ -389,10 +389,12 @@ void showList(List* list) {
                             break;
                     }
                 }
+                showList(list);
             }
             else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
                 fp = saveFile(fp, list, &newFileCheck);
                 saveCheck = 0;
+                showList(list);
             }
             else if(ch == CTRLX) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
                 if (saveCheck == 0) {
@@ -410,18 +412,16 @@ void showList(List* list) {
             else if(ch == CTRLF) {  // ctrl-f
                 printf("찾는 중입니다.\n");
             }
-            // else if(bufferIdx < BUFFER_SIZE - 1) {
-            //     buffer[bufferIdx++] = ch;
-            // }
             else if (ch == BACKSPACE) {
                 delByBackspace(list);
+                showList(list);
             }
             else {
                 chStr[0] = (char)ch;
                 textInsert(list, chStr);
                 saveCheck = 1;
+                showList(list);
             }
-            showList(list);
         }
     }   
 #endif
