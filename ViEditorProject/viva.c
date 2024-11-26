@@ -151,6 +151,7 @@ int main(int argc, char* argv[]) {
     /* ----------------------- SHOW FILE ----------------------- */
     readFile(fp, &list);
     showList(&list);
+    printMessageBar(&list);
 
     /* ----------------------- EDIT FILE ----------------------- */
     editFile(fp, &list, newFileCheck);
@@ -278,9 +279,6 @@ void showList(List* list) {
         current = current->next;
     }
     printCursor(list);
-
-    // 메시지바 출력
-    printMessageBar(list);
 }
 
 void printMessageBar(List* list) {
@@ -398,11 +396,13 @@ void printMessageBar(List* list) {
                     }
                 }
                 showList(list);
+                printMessageBar(list);
             }
             else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
+                showList(list);
                 fp = saveFile(fp, list, &newFileCheck);
                 saveCheck = 0;
-                showList(list);
+                printMessageBar(list);
             }
             else if(ch == CTRLX) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
                 if (saveCheck == 0) {
@@ -423,6 +423,7 @@ void printMessageBar(List* list) {
             else if (ch == BACKSPACE) {
                 delByBackspace(list);
                 showList(list);
+                printMessageBar(list);
                 saveCheck = 1;
             }
             else {
@@ -430,6 +431,7 @@ void printMessageBar(List* list) {
                 textInsert(list, chStr);
                 saveCheck = 1;
                 showList(list);
+                printMessageBar(list);
             }
         }
     }   
@@ -437,9 +439,6 @@ void printMessageBar(List* list) {
 
 void printCursor(List* list) {
     printf("\033[%d;%dH", list->y, list->x + 1);
-
-    // 메시지바 출력
-    printMessageBar(list);
 }
 
 void clearTerminal() {
