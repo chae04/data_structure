@@ -121,9 +121,9 @@ int main(int argc, char* argv[]) {
 
     FILE* fp = NULL;
     int newFileCheck = 0;
-    List* list; listInit(list);
+    List list; listInit(&list);
 
-    listInsert(list, makeNewTextNode());
+    listInsert(&list, makeNewTextNode());
 
     /* ----------------------- OPEN FILE ----------------------- */
     // 파일명 지정 X, 새 파일 생성 및 열기
@@ -149,12 +149,12 @@ int main(int argc, char* argv[]) {
     }
 
     /* ----------------------- SHOW FILE ----------------------- */
-    readFile(fp, list);
-    showList(list);
-    printMessageBar(list);
+    readFile(fp, &list);
+    showList(&list);
+    printMessageBar(&list);
 
     /* ----------------------- EDIT FILE ----------------------- */
-    editFile(fp, list, newFileCheck);
+    editFile(fp, &list, newFileCheck);
     clearTerminal();
 
 
@@ -306,26 +306,25 @@ void printMessageBar(List* list) {
                 switch(ch) {
                     case UP:
                         moveToUp(list);
-                        printCursor(list);
                         break;
                     case DOWN:
                         moveToDown(list);
-                        printCursor(list);
                         break;
                     case LEFT:
                         moveToLeft(list);
-                        printCursor(list);
                         break;
                     case RIGHT:
                         moveToRight(list);
-                        printCursor(list);
                         break;
                 }
+                showList(list);
+                printMessageBar(list);
             }
             else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
+                showList(list);
                 fp = saveFile(fp, list, &newFileCheck);
                 saveCheck = 0;          // 파일 저장했음을 표시
-                showList(list);
+                printMessageBar(list);
             }
             else if(ch == CTRLX) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
                 if (saveCheck == 0) {
@@ -347,6 +346,7 @@ void printMessageBar(List* list) {
             else if (ch == BACKSPACE) {
                 delByBackspace(list);
                 showList(list);
+                printMessageBar(list);
                 saveCheck = 1;      // 파일 수정했음을 표시
             }
             else {
@@ -360,6 +360,7 @@ void printMessageBar(List* list) {
                     textInsert(list, chStr);
                 }
                 showList(list);
+                printMessageBar(list);
                 saveCheck = 1;      // 파일 수정했음을 표시
             }
         }
