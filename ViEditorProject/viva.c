@@ -210,20 +210,21 @@ void listInsert(List* list, Node* newNode) {
 void textInsert(List* list, char* str) {
     char ch;
     int i, j;
+    int curTextLength = list->cur->textLength;
     for (i = 0; i < strlen(str); i++) {
         ch = str[i];
 
         // 현재 노드 text의 끝에 문자 삽입
         if (list->cur->idx >= list->cur->textLength) {
             // text 크기를 초과하면 새 노드 만들기
-            if (list->cur->textLength > BUFFER_SIZE - 2) {
+            if (curTextLength > BUFFER_SIZE - 2) {
                 listInsert(list, makeNewTextNode());
             } 
         }
         // text의 크기 초과없이 중간에 문자 삽입
-        else if (list->cur->textLength < BUFFER_SIZE - 1){
+        else if (curTextLength < BUFFER_SIZE - 1){
             // 입력위치부터 뒤에 문자들은 한칸씩 밀기
-            for (j = list->cur->textLength; j > list->cur->idx; j--) {
+            for (j = curTextLength; j > list->cur->idx; j--) {
                 list->cur->text[j] = list->cur->text[j - 1];
             }
         }
@@ -232,7 +233,7 @@ void textInsert(List* list, char* str) {
             listInsert(list, makeNewTextNode());
             list->cur = list->cur->prev;        // 입력 위치 유지하기 위해 cur 수정
 
-            for (j = list->cur->idx; j < list->cur->textLength; j++) {
+            for (j = list->cur->idx; j < curTextLength; j++) {
                 list->cur->next->text[list->cur->next->idx] = list->cur->text[j];
                 list->cur->next->idx++; 
                 list->cur->next->textLength++;
