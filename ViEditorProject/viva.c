@@ -584,7 +584,7 @@ void moveToLeft(List* list) {
 
 void moveToRight(List* list) {
     // 현재 노드 내에서 이동
-    if (list->cur->idx < list->cur->textLength) {
+    if (list->cur->idx < list->cur->textLength - 1) {
         list->cur->idx++;
 
         // 커서 위치 수정
@@ -604,13 +604,24 @@ void moveToRight(List* list) {
 
         // 커서 위치 수정
         if (list->cur->textLength > 0) {
-            if (ch == '\n') {
+            if (list->cur->text[list->cur->idx] == '\n') {
                 list->x = 1;
                 list->y++;
             } 
             else {
                 list->x++;
             }
+        }
+    }
+    else if (list->cur->next == list->tail && list->cur->idx == list->cur->textLength - 1) {
+        list->cur->idx++;
+        // 커서 위치 수정
+        if (list->cur->text[list->cur->idx - 1] == '\n') {
+            list->x = 1;
+            list->y++;
+        } 
+        else {
+            list->x++;
         }
     }
 }
