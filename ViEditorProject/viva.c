@@ -286,7 +286,7 @@ void showList(List* list) {
     // 메시지바 출력
     getCursorPosition(&currentRow, &currentCol);
     moveCursorToSecondLastLine();
-    printf("[%s] - %d | %d/%d\n", fileName, list->maxLine, list->x, list->y);
+    printf("[%s] - %d lines | %d/%d\n", fileName, list->maxLine, list->x, list->y);
     printf("HELP: Ctrl-G = save | Ctrl-X = quit | Ctrl-F = find");
     setCursorPosition(currentRow, currentCol);
 }
@@ -469,7 +469,6 @@ FILE* saveFile(FILE* fp, List* list, int* newCheck) {
     return fp;
 }
 
-
 void changeFileName(FILE* fp) {
     char newFileName[FILENAMELENGTH];
     int currentRow, currentCol;
@@ -540,9 +539,9 @@ void moveToLeft(List* list) {
     }
     // 현재 위치가 text[0]이면, 이전노드로 이동
     else if (list->cur->prev != list->head) {
-        list->cur = list->cur->prev;
-        list->cur->idx = list->cur->textLength - 1;
-        
+        list->cur = list->cur->prev; 
+        list->cur->idx = list->cur->textLength;
+
         // 커서 위치 수정
         if (list->cur->text[list->cur->idx] == '\n') {
             list->x = findX(list);
