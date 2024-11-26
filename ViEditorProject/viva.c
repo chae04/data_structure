@@ -36,7 +36,7 @@
     }
 #endif
 
-#define BUFFER_SIZE 5
+#define BUFFER_SIZE 4
 #define FILENAMELENGTH 20
 #define CTRLG 7 //19
 #define CTRLX 24 //17
@@ -192,7 +192,7 @@ void listInit(List* list) {
 
     list->cur = list->head;
 
-    list->x = 0;
+    list->x = 1;
     list->y = 1;
     list->maxLine = 1;
 }
@@ -248,7 +248,7 @@ void textInsert(List* list, char* str) {
 
         // 커서 위치 수정
         if (ch == '\n') {
-            list->x = 0;
+            list->x = 1;
             list->y++;
             list->maxLine++;
         }
@@ -306,25 +306,26 @@ void printMessageBar(List* list) {
                 switch(ch) {
                     case UP:
                         moveToUp(list);
+                        printCursor(list);
                         break;
                     case DOWN:
                         moveToDown(list);
+                        printCursor(list);
                         break;
                     case LEFT:
                         moveToLeft(list);
+                        printCursor(list);
                         break;
                     case RIGHT:
                         moveToRight(list);
+                        printCursor(list);
                         break;
                 }
-                printCursor(list);
-                printMessageBar(list);
             }
             else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
-                showList(list);
                 fp = saveFile(fp, list, &newFileCheck);
                 saveCheck = 0;          // 파일 저장했음을 표시
-                printMessageBar(list);
+                showList(list);
             }
             else if(ch == CTRLX) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
                 if (saveCheck == 0) {
@@ -337,6 +338,7 @@ void printMessageBar(List* list) {
                     printf("Changes have not been saved. Press Ctrl+X to exit without saving");
                     setCursorPosition(currentRow, currentCol);
                     saveCheck = 0;
+                    continue;
                 }
             } 
             else if(ch == CTRLF) {  // ctrl-f
@@ -345,7 +347,6 @@ void printMessageBar(List* list) {
             else if (ch == BACKSPACE) {
                 delByBackspace(list);
                 showList(list);
-                printMessageBar(list);
                 saveCheck = 1;      // 파일 수정했음을 표시
             }
             else {
@@ -359,7 +360,6 @@ void printMessageBar(List* list) {
                     textInsert(list, chStr);
                 }
                 showList(list);
-                printMessageBar(list);
                 saveCheck = 1;      // 파일 수정했음을 표시
             }
         }
@@ -438,7 +438,7 @@ void printMessageBar(List* list) {
 #endif
 
 void printCursor(List* list) {
-    printf("\033[%d;%dH", list->y, list->x + 1);
+    printf("\033[%d;%dH", list->y, list->x);
 }
 
 void clearTerminal() {
@@ -532,6 +532,27 @@ void changeFileName(FILE* fp) {
     #endif
 }
 
+// 현재 idx를 기준으로 앞에 있는 \n까지 탐색 (현재 idx의 x좌표 위치)
+// moveToLeft()에서 사용
+int findX(List* list) {
+    Node* tmp = list->cur;
+    int cnt = 1;        // x좌표 1부터 시작
+    int i;
+
+    while (tmp != list->head) {
+        for (i = tmp->idx - 1; i >=0 ; i--) {
+            if (tmp->text[i] == '\n') {
+                return cnt;
+            }
+            cnt++;
+        }
+
+        // 현재 노드에 '\n' 없으면 prev로 이동해서 이어서 탐색
+        tmp = tmp->prev;
+    }
+    return cnt;
+}
+
 void moveToLeft(List* list) {
     // 현재 노드 내에서 이동
     if (list->cur->idx > 0) {
@@ -549,7 +570,7 @@ void moveToLeft(List* list) {
     // 현재 위치가 text[0]이면, 이전노드로 이동
     else if (list->cur->prev != list->head) {
         list->cur = list->cur->prev; 
-        list->cur->idx = list->cur->textLength - 1;
+        list->cur->idx = list->cur->textLength;
 
         // 커서 위치 수정
         if (list->cur->text[list->cur->idx] == '\n') {
@@ -569,7 +590,7 @@ void moveToRight(List* list) {
 
         // 커서 위치 수정
         if (list->cur->text[list->cur->idx - 1] == '\n') {
-            list->x = 0;
+            list->x = 1;
             list->y++;
         } 
         else {
@@ -585,7 +606,7 @@ void moveToRight(List* list) {
         // 커서 위치 수정
         if (list->cur->textLength > 0) {
             if (ch == '\n') {
-                list->x = 0;
+                list->x = 1;
                 list->y++;
             } 
             else {
@@ -603,10 +624,10 @@ void moveToUp(List* list) {
     // 첫번째 줄이 아니면
     if (list->y > 1) {
         // 윗 줄의 끝으로 이동
-        for(i = 0; i <= curX; i++) {
+        for(i = 0; i < curX; i++) {
             moveToLeft(list);
         }
-        // x좌표에 해당하는 idx 찾아가기
+        // // x좌표에 해당하는 idx 찾아가기
         moveCnt = list->x - curX;
         if (list->x > curX) {
             for (i = 0; i < moveCnt; i++) {
@@ -616,7 +637,7 @@ void moveToUp(List* list) {
     } 
     else {
         // 첫 번째 줄일 경우 파일의 처음으로 이동
-        list->x = 0;
+        list->x = 1;
         list->y = 1;
         list->cur = list->head->next;
         list->cur->idx = 0;
@@ -630,10 +651,10 @@ void moveToDown(List* list) {
 
     // 마지막 줄이 아니면
     if (list->y < list->maxLine) {
-        for (i = 0; i < lineLength - curX; i++) {
+        for (i = 0; list->cur->text[list->cur->idx] != '\n'; i++) {
             moveToRight(list);
         }
-        for (i = 0; i <= curX; i++) {
+        for (i = 0; i < curX; i++) {
             moveToRight(list);
         }
     }
@@ -643,27 +664,6 @@ void moveToDown(List* list) {
         list->cur = list->tail->prev;
         list->cur->idx = list->cur->textLength;
     }
-}
-
-// 현재 idx를 기준으로 앞에 있는 \n까지 탐색 (현재 idx의 x좌표 위치)
-// moveToLeft()에서 사용
-int findX(List* list) {
-    Node* tmp = list->cur;
-    int cnt = 0;
-    int i;
-
-    while (tmp != list->head) {
-        for (i = tmp->idx - 1; i >=0 ; i--) {
-            if (tmp->text[i] == '\n') {
-                return cnt;
-            }
-            cnt++;
-        }
-
-        // 현재 노드에 '\n' 없으면 prev로 이동해서 이어서 탐색
-        tmp = tmp->prev;
-    }
-    return cnt;
 }
 
 // 현재 idx가 위치한 라인의 길이
@@ -837,7 +837,8 @@ void printMessageBarWithPadding(List* list) {
     int padding;                     // 공백 패딩
 
     // 상태바 내용 생성
-    snprintf(statusBar, sizeof(statusBar), "[%s] - %d lines | %d/%d", fileName, list->maxLine, list->x, list->y);
+    snprintf(statusBar, sizeof(statusBar), "[%s] - %d lines | %d/%d | textLength = %d, idx = %d", 
+    fileName, list->maxLine, list->x, list->y, list->cur->textLength, list->cur->idx);
 
     // 필요한 공백 계산
     padding = termCols - strlen(statusBar);
