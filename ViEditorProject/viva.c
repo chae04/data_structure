@@ -306,26 +306,25 @@ void printMessageBar(List* list) {
                 switch(ch) {
                     case UP:
                         moveToUp(list);
-                        printCursor(list);
                         break;
                     case DOWN:
                         moveToDown(list);
-                        printCursor(list);
                         break;
                     case LEFT:
                         moveToLeft(list);
-                        printCursor(list);
                         break;
                     case RIGHT:
                         moveToRight(list);
-                        printCursor(list);
                         break;
                 }
+                printCursor(list);
+                printMessageBar(list);
             }
             else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
+                showList(list);
                 fp = saveFile(fp, list, &newFileCheck);
                 saveCheck = 0;          // 파일 저장했음을 표시
-                showList(list);
+                printMessageBar(list);
             }
             else if(ch == CTRLX) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
                 if (saveCheck == 0) {
@@ -338,7 +337,6 @@ void printMessageBar(List* list) {
                     printf("Changes have not been saved. Press Ctrl+X to exit without saving");
                     setCursorPosition(currentRow, currentCol);
                     saveCheck = 0;
-                    continue;
                 }
             } 
             else if(ch == CTRLF) {  // ctrl-f
@@ -347,6 +345,7 @@ void printMessageBar(List* list) {
             else if (ch == BACKSPACE) {
                 delByBackspace(list);
                 showList(list);
+                printMessageBar(list);
                 saveCheck = 1;      // 파일 수정했음을 표시
             }
             else {
@@ -360,6 +359,7 @@ void printMessageBar(List* list) {
                     textInsert(list, chStr);
                 }
                 showList(list);
+                printMessageBar(list);
                 saveCheck = 1;      // 파일 수정했음을 표시
             }
         }
