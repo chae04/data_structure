@@ -97,12 +97,14 @@ int tmpLineLength(List* list);                          // 현재 라인의 문�
 void delByBackspace(List* list);                        // backspace 동작
 void eraseChar(List* list);                             // 문자 하나 지우기
 
-void showMessageBar(const char* message);               // 메시지바 출력
 int getTerminalRows();                                  // 터미널 높이 반환
 void moveCursorToBottom(void);                          // 커서를 터미널 맨 아래로 이동       
 void getCursorPosition(int* row, int* col);             // 커서 위치 반환
 void setCursorPosition(int row, int col);               // 커서 위치 설정   
 void moveCursorToSecondLastLine(void);                  // 커서를 터미널 맨 아래에서 두번째로 이동
+void printMessageBar(List* list);                       // 메시지바, 상태바 출력
+int getTerminalCols();                                  // 터미널의 가로 길이 반환
+void printMessageBarWithPadding(List* list);            // 상태바 출력
 
 char fileName[FILENAMELENGTH] = "NoName";               // 파일명 기본값 "NoName"
 
@@ -110,17 +112,12 @@ char fileName[FILENAMELENGTH] = "NoName";               // 파일명 기본값 "
 
 int main(int argc, char* argv[]) {
 
-    // initscr(); // curses 환경 초기화
-    // cbreak();  // 입력 버퍼 없이 바로 입력을 처리
-    // noecho();  // 입력된 문자를 화면에 표시하지 않음
-
+    // mac, linux 터미널 설정
     #ifdef _WIN32
     #else
         setupTerminal();
         atexit(resetTerminal); // 프로그램 종료 시 터미널 복원
     #endif
-
-    // setupFixedMessageBar("Ctrl+G: Save | Ctrl+X: Exit | Ctrl+F: Find");
 
     FILE* fp = NULL;
     int newFileCheck = 0;
@@ -270,7 +267,6 @@ void readFile(FILE* fp, List* list) {
 
 // list 내용을 화면에 출력
 void showList(List* list) {
-    int currentRow, currentCol;
     clearTerminal();    // 파일 내용 출력하기 전에 터미널 지우기
 
     Node* current = list->head->next;       // 파일의 처음부터 출력하기 위해 cur 초기화
@@ -284,9 +280,15 @@ void showList(List* list) {
     printCursor(list);
 
     // 메시지바 출력
+    printMessageBar(list);
+}
+
+void printMessageBar(List* list) {
+    int currentRow, currentCol;
+
     getCursorPosition(&currentRow, &currentCol);
     moveCursorToSecondLastLine();
-    printf("[%s] - %d lines | %d/%d\n", fileName, list->maxLine, list->x, list->y);
+    printMessageBarWithPadding(list);
     printf("HELP: Ctrl-G = save | Ctrl-X = quit | Ctrl-F = find");
     setCursorPosition(currentRow, currentCol);
 }
@@ -306,21 +308,26 @@ void showList(List* list) {
                 switch(ch) {
                     case UP:
                         moveToUp(list);
+                        printCursor(list);
                         break;
                     case DOWN:
                         moveToDown(list);
+                        printCursor(list);
                         break;
                     case LEFT:
                         moveToLeft(list);
+                        printCursor(list);
                         break;
                     case RIGHT:
                         moveToRight(list);
+                        printCursor(list);
                         break;
                 }
             }
             else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
                 fp = saveFile(fp, list, &newFileCheck);
                 saveCheck = 0;          // 파일 저장했음을 표시
+                showList(list);
             }
             else if(ch == CTRLX) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
                 if (saveCheck == 0) {
@@ -341,6 +348,8 @@ void showList(List* list) {
             }
             else if (ch == BACKSPACE) {
                 delByBackspace(list);
+                showList(list);
+                saveCheck = 1;      // 파일 수정했음을 표시
             }
             else {
                 chStr[0] = (char)ch;
@@ -352,10 +361,9 @@ void showList(List* list) {
                 else {
                     textInsert(list, chStr);
                 }
-
+                showList(list);
                 saveCheck = 1;      // 파일 수정했음을 표시
             }
-            showList(list);
         }
     }   
 #else
@@ -415,6 +423,7 @@ void showList(List* list) {
             else if (ch == BACKSPACE) {
                 delByBackspace(list);
                 showList(list);
+                saveCheck = 1;
             }
             else {
                 chStr[0] = (char)ch;
@@ -428,8 +437,9 @@ void showList(List* list) {
 
 void printCursor(List* list) {
     printf("\033[%d;%dH", list->y, list->x + 1);
-    // printf("\n\n\n\n\n\n\nc = %c, idx = %d, textLength = %d, x = %d, y = %d, lineLength = %d         \n", 
-    // list->cur->text[list->cur->idx], list->cur->idx, list->cur->textLength, list->x, list->y, tmpLineLength(list));  
+
+    // 메시지바 출력
+    printMessageBar(list);
 }
 
 void clearTerminal() {
@@ -540,7 +550,7 @@ void moveToLeft(List* list) {
     // 현재 위치가 text[0]이면, 이전노드로 이동
     else if (list->cur->prev != list->head) {
         list->cur = list->cur->prev; 
-        list->cur->idx = list->cur->textLength;
+        list->cur->idx = list->cur->textLength - 1;
 
         // 커서 위치 수정
         if (list->cur->text[list->cur->idx] == '\n') {
@@ -677,23 +687,6 @@ int tmpLineLength(List* list) {
     return cnt;
 }
 
-void showMessageBar(const char* message) {
-    #ifndef _WIN32
-        struct winsize w;
-        if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &w) == -1) {
-            perror("터미널 크기 확인 실패");
-            return;
-        }
-        // 메시지 바를 터미널 마지막 줄에 출력
-        printf("\033[%d;1H\033[K%s", w.ws_row, message); // 커서를 가장 아래로 이동 후 메시지 출력
-        printf("\033[%d;1H", w.ws_row); // 커서를 메시지 바로 아래로 이동
-    #else
-        // Windows는 고정 메시지 바 구현이 제한적이므로 간단히 하단에 출력
-        printf("\n%s\n", message);
-    #endif
-    fflush(stdout);
-}
-
 void delByBackspace(List* list) {
     // 지울 문자로 idx 수정
     if (list->cur->idx == 0) {
@@ -819,4 +812,40 @@ void moveCursorToSecondLastLine(void) {
             perror("Error: Unable to get terminal size");
         }
     #endif
+}
+
+int getTerminalCols() {
+    #ifdef _WIN32
+        CONSOLE_SCREEN_BUFFER_INFO csbi;
+        if (GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &csbi)) {
+            return csbi.srWindow.Right - csbi.srWindow.Left + 1;
+        } else {
+            return 80; // 기본값
+        }
+    #else
+        struct winsize w;
+        if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &w) == 0) {
+            return w.ws_col;
+        } else {
+            return 80; // 기본값
+        }
+    #endif
+}
+
+void printMessageBarWithPadding(List* list) {
+    int termCols = getTerminalCols(); // 터미널 가로 길이
+    char statusBar[512];             // 상태바 문자열
+    int padding;                     // 공백 패딩
+
+    // 상태바 내용 생성
+    snprintf(statusBar, sizeof(statusBar), "[%s] - %d lines | %d/%d", fileName, list->maxLine, list->x, list->y);
+
+    // 필요한 공백 계산
+    padding = termCols - strlen(statusBar);
+    if (padding < 0) {
+        padding = 0; // 상태바가 터미널보다 길면 잘리지 않도록 처리
+    }
+
+    // 상태바 출력
+    printf("\033[7m%s%*s\033[0m\n", statusBar, padding, ""); // 반전 색으로 출력
 }
