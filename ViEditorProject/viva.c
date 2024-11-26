@@ -569,7 +569,7 @@ void moveToLeft(List* list) {
     // 현재 위치가 text[0]이면, 이전노드로 이동
     else if (list->cur->prev != list->head) {
         list->cur = list->cur->prev; 
-        list->cur->idx = list->cur->textLength;
+        list->cur->idx = list->cur->textLength - 1;
 
         // 커서 위치 수정
         if (list->cur->text[list->cur->idx] == '\n') {
