@@ -410,6 +410,7 @@ void printMessageBar(List* list) {
                     break;
                 }
                 else {
+                    // 저장하지 않고 나가려 한다는 메시지 출력
                     int currentRow, currentCol;
                     getCursorPosition(&currentRow, &currentCol);
                     moveCursorToBottom();
@@ -609,7 +610,7 @@ void moveToRight(List* list) {
             if (list->cur->text[list->cur->idx] == '\n') {
                 list->x = 1;
                 list->y++;
-            } 
+            }
             else {
                 list->x++;
             }
@@ -849,8 +850,8 @@ void printMessageBarWithPadding(List* list) {
     int padding;                     // 공백 패딩
 
     // 상태바 내용 생성
-    snprintf(statusBar, sizeof(statusBar), "[%s] - %d lines | %d/%d | textLength = %d, idx = %d", 
-    fileName, list->maxLine, list->x, list->y, list->cur->textLength, list->cur->idx);
+    snprintf(statusBar, sizeof(statusBar), "[%s] - %d lines | %d/%d | textLength = %d, idx = %d, ch = %c", 
+    fileName, list->maxLine, list->x, list->y, list->cur->textLength, list->cur->idx, list->cur->text[list->cur->idx]);
 
     // 필요한 공백 계산
     padding = termCols - strlen(statusBar);
