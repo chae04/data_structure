@@ -41,6 +41,7 @@
 #define CTRLG 7 //19
 #define CTRLX 24 //17
 #define CTRLF 6
+#define HOME 71
 
 #ifdef _WIN32
     #define UP 72
@@ -92,6 +93,7 @@ void moveToLeft(List* list);                            // 왼쪽 방향키 동�
 void moveToRight(List* list);                           // 오른쪽 방향키 동작
 void moveToUp(List* list);                              // 위쪽 방향키 동작
 void moveToDown(List* list);                            // 아래쪽 방향키 동작
+void moveToHome(List* list);                            // 홈키 동작
 int findX(List* list);                                  // X 좌표 찾기
 void delByBackspace(List* list);                        // backspace 동작
 void eraseChar(List* list);                             // 문자 하나 지우기
@@ -303,6 +305,9 @@ void printMessageBar(List* list) {
             if (ch == 224) {  // 방향키의 첫 번째 바이트
                 ch = getch();  // 두 번째 바이트 읽기
                 switch(ch) {
+                    case HOME:
+                        moveToHome(list);
+                        break;
                     case UP:
                         moveToUp(list);
                         break;
@@ -690,6 +695,14 @@ void moveToDown(List* list) {
     }
 }
 
+void moveToHome(List* list) {
+    list->cur = list->head->next;
+    list->cur->idx = 0;
+
+    list->x = 1;
+    list->y = 1;
+}
+
 void delByBackspace(List* list) {
     // 지울 문자로 idx 수정
     if (list->cur->idx == 0) {
@@ -801,7 +814,7 @@ void moveCursorToSecondLastLine(void) {
         CONSOLE_SCREEN_BUFFER_INFO csbi;
         HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
         if (GetConsoleScreenBufferInfo(hConsole, &csbi)) {
-            COORD pos = {0, csbi.srWindow.Bottom - 1}; // 아래에서 두 번째 줄로 이동
+            COORD pos = {0, csbi.srWindow.Bottom - 2}; // 아래에서 두 번째 줄로 이동
             SetConsoleCursorPosition(hConsole, pos);
         } else {
             printf("Error: Unable to get console buffer info.\n");
