@@ -551,6 +551,7 @@ int findX(List* list) {
 
         // 현재 노드에 '\n' 없으면 prev로 이동해서 이어서 탐색
         tmp = tmp->prev;
+        tmp->idx = tmp->textLength;
     }
     return cnt;
 }
@@ -588,16 +589,16 @@ void moveToLeft(List* list) {
 void moveToRight(List* list) {
     // 현재 노드 내에서 이동
     if (list->cur->idx < list->cur->textLength - 1) {
-        list->cur->idx++;
-
         // 커서 위치 수정
-        if (list->cur->text[list->cur->idx - 1] == '\n') {
+        if (list->cur->text[list->cur->idx] == '\n') {
             list->x = 1;
             list->y++;
         } 
         else {
             list->x++;
         }
+
+        list->cur->idx++;
     }
     // text의 끝에 있으면 다음 노드로 이동
     else if (list->cur->next != list->tail) {
@@ -607,7 +608,7 @@ void moveToRight(List* list) {
 
         // 커서 위치 수정
         if (list->cur->textLength > 0) {
-            if (list->cur->text[list->cur->idx] == '\n') {
+            if (ch == '\n') {
                 list->x = 1;
                 list->y++;
             }
@@ -615,7 +616,12 @@ void moveToRight(List* list) {
                 list->x++;
             }
         }
+
+        if (ch == '\0') {
+            list->cur->idx++;
+        }
     }
+    // 파일 가장 끝으로 이동
     else if (list->cur->next == list->tail && list->cur->idx == list->cur->textLength - 1) {
         list->cur->idx++;
         // 커서 위치 수정
@@ -819,7 +825,7 @@ void moveCursorToSecondLastLine(void) {
         // Unix 계열: 터미널 크기를 가져와 아래에서 두 번째 줄로 이동
         struct winsize w;
         if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &w) != -1) {
-            printf("\033[%d;1H", w.ws_row - 1); // 아래에서 두 번째 줄의 첫 번째 열로 이동
+            printf("\033[%d;1H", w.ws_row - 2); // 아래에서 두 번째 줄의 첫 번째 열로 이동
         } else {
             perror("Error: Unable to get terminal size");
         }
