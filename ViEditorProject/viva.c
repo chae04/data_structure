@@ -48,6 +48,7 @@
     #define RIGHT 77
     #define DOWN 80
     #define BACKSPACE 8
+    #define END 79
     #define HOME 71
 #else
     #define UP 65
@@ -95,6 +96,7 @@ void moveToRight(List* list);                           // 오른쪽 방향키 �
 void moveToUp(List* list);                              // 위쪽 방향키 동작
 void moveToDown(List* list);                            // 아래쪽 방향키 동작
 void moveToHome(List* list);                            // 홈키 동작
+void moveToEnd(List* list);                             // 엔드키 동작
 int findX(List* list);                                  // X 좌표 찾기
 void delByBackspace(List* list);                        // backspace 동작
 void eraseChar(List* list);                             // 문자 하나 지우기
@@ -309,6 +311,9 @@ void printMessageBar(List* list) {
                     case HOME:
                         moveToHome(list);
                         break;
+                    case END:
+                        moveToEnd(list);
+                        break;
                     case UP:
                         moveToUp(list);
                         break;
@@ -384,9 +389,9 @@ void printMessageBar(List* list) {
                 if (ch == 91) { // '[' 입력
                     ch = getchar();
                     switch (ch) {
-                        case HOME:
-                            moveToHome(list);
-                            break;
+                        // case HOME:
+                        //     moveToHome(list);
+                        //     break;
                         case UP: // 위 방향키
                             moveToUp(list);
                             break;
@@ -705,6 +710,14 @@ void moveToHome(List* list) {
 
     list->x = 1;
     list->y = 1;
+}
+
+void moveToEnd(List* list) {
+    list->cur = list->tail->prev;
+    list->cur->idx = list->cur->textLength;
+
+    list->x = findX(list);
+    list->y = list->maxLine;
 }
 
 void delByBackspace(List* list) {
