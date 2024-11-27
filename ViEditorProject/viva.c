@@ -41,7 +41,6 @@
 #define CTRLG 7 //19
 #define CTRLX 24 //17
 #define CTRLF 6
-#define HOME 71
 
 #ifdef _WIN32
     #define UP 72
@@ -49,12 +48,14 @@
     #define RIGHT 77
     #define DOWN 80
     #define BACKSPACE 8
+    #define HOME 71
 #else
     #define UP 65
     #define DOWN 66
     #define RIGHT 67
     #define LEFT 68
     #define BACKSPACE 127
+    #define HOME 71
 #endif
 
 /* ------------------------ STRUCT ------------------------ */
@@ -383,6 +384,9 @@ void printMessageBar(List* list) {
                 if (ch == 91) { // '[' 입력
                     ch = getchar();
                     switch (ch) {
+                        case HOME:
+                            moveToHome(list);
+                            break;
                         case UP: // 위 방향키
                             moveToUp(list);
                             break;
