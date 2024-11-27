@@ -93,7 +93,6 @@ void moveToRight(List* list);                           // 오른쪽 방향키 �
 void moveToUp(List* list);                              // 위쪽 방향키 동작
 void moveToDown(List* list);                            // 아래쪽 방향키 동작
 int findX(List* list);                                  // X 좌표 찾기
-int tmpLineLength(List* list);                          // 현재 라인의 문자길이 찾기
 void delByBackspace(List* list);                        // backspace 동작
 void eraseChar(List* list);                             // 문자 하나 지우기
 
@@ -352,7 +351,7 @@ void printMessageBar(List* list) {
             else {
                 chStr[0] = (char)ch;
                 
-                // 윈도우에서는 엔터가 '\r'로 입력됨
+                // 윈도우에서는 엔터키가 '\r'로 입력됨
                 if (ch == '\r') {
                     textInsert(list, "\n");
                 }
@@ -664,45 +663,31 @@ void moveToUp(List* list) {
 }
 
 void moveToDown(List* list) {
-    int lineLength = tmpLineLength(list);   // 현재 라인의 길이
     int curX = list->x;     // 이동 전 x좌표 저장
     int i;
+    int nextLineLength;
 
     // 마지막 줄이 아니면
     if (list->y < list->maxLine) {
-        for (i = 0; list->cur->text[list->cur->idx] != '\n'; i++) {
+        // 현재 줄의 끝으로 이동
+        while (list->cur->text[list->cur->idx] != '\n') {
             moveToRight(list);
         }
+
+        // curX 찾아가기. curX까지 가는 도중에 '\n' 있으면 멈춤
         for (i = 0; i < curX; i++) {
             moveToRight(list);
+            if (list->cur->text[list->cur->idx] == '\n') {
+                break;
+            }
         }
     }
     // 마지막줄이면 파일 끝으로 이동
     else {
-        list->x = tmpLineLength(list);
         list->cur = list->tail->prev;
         list->cur->idx = list->cur->textLength;
+        list->x = findX(list);
     }
-}
-
-// 현재 idx가 위치한 라인의 길이
-// moveToDown()에서 사용
-int tmpLineLength(List* list) {
-    Node* tmp = list->cur;
-    int cnt = findX(list);
-    int i;
-
-    while (tmp != list->tail) {
-        for (i = tmp->idx; i < tmp->textLength; i++) {
-            if (tmp->text[i] == '\n') {
-                return cnt;
-            }
-            cnt++;
-        }
-        // 현재 노드에 '\n' 없으면 next로 이동해서 이어서 탐색
-        tmp = tmp->next;
-    }
-    return cnt;
 }
 
 void delByBackspace(List* list) {
