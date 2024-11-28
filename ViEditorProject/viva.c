@@ -100,6 +100,7 @@ void moveToEnd(List* list);                             // 엔드키 동작
 int findX(List* list);                                  // X 좌표 찾기
 void delByBackspace(List* list);                        // backspace 동작
 void eraseChar(List* list);                             // 문자 하나 지우기
+void moveCursor(List* list, int x, int y);              // 커서 위치 이동
 
 int getTerminalRows();                                  // 터미널 높이 반환
 void moveCursorToBottom(void);                          // 커서를 터미널 맨 아래로 이동       
@@ -252,12 +253,11 @@ void textInsert(List* list, char* str) {
 
         // 커서 위치 수정
         if (ch == '\n') {
-            list->x = 1;
-            list->y++;
+            moveCursor(list, 1, list->y+1);
             list->maxLine++;
         }
         else {
-            list->x++;
+            moveCursor(list, list->x+1, list->y);
         }
     }
 }
@@ -569,6 +569,11 @@ int findX(List* list) {
     return cnt;
 }
 
+void moveCursor(List* list, int x, int y) {
+    list->x = x;
+    list->y = y;
+}
+
 void moveToLeft(List* list) {
     // 현재 노드 내에서 이동
     if (list->cur->idx > 0) {
@@ -576,11 +581,10 @@ void moveToLeft(List* list) {
 
         // 커서 위치 수정
         if (list->cur->text[list->cur->idx] == '\n') {
-            list->x = findX(list);
-            list->y--;
+            moveCursor(list, findX(list), list->y-1);
         }
         else {
-            list->x--;
+            moveCursor(list, list->x-1, list->y);
         }
     }
     // 현재 위치가 text[0]이면, 이전노드로 이동
@@ -590,11 +594,10 @@ void moveToLeft(List* list) {
 
         // 커서 위치 수정
         if (list->cur->text[list->cur->idx] == '\n') {
-            list->x = findX(list);
-            list->y--;
+            moveCursor(list, findX(list), list->y-1);
         }
         else {
-            list->x--;
+            moveCursor(list, list->x-1, list->y);
         }
     }
 }
@@ -604,11 +607,10 @@ void moveToRight(List* list) {
     if (list->cur->idx < list->cur->textLength - 1) {
         // 커서 위치 수정
         if (list->cur->text[list->cur->idx] == '\n') {
-            list->x = 1;
-            list->y++;
+            moveCursor(list, 1, list->y+1);
         } 
         else {
-            list->x++;
+            moveCursor(list, list->x+1, list->y);
         }
 
         list->cur->idx++;
@@ -622,11 +624,10 @@ void moveToRight(List* list) {
         // 커서 위치 수정
         if (list->cur->textLength > 0) {
             if (ch == '\n') {
-                list->x = 1;
-                list->y++;
+                moveCursor(list, 1, list->y+1);
             }
             else {
-                list->x++;
+                moveCursor(list, list->x+1, list->y);
             }
         }
 
@@ -639,11 +640,10 @@ void moveToRight(List* list) {
         list->cur->idx++;
         // 커서 위치 수정
         if (list->cur->text[list->cur->idx - 1] == '\n') {
-            list->x = 1;
-            list->y++;
+            moveCursor(list, 1, list->y+1);
         } 
         else {
-            list->x++;
+            moveCursor(list, list->x+1, list->y);
         }
     }
 }
@@ -669,8 +669,7 @@ void moveToUp(List* list) {
     } 
     else {
         // 첫 번째 줄일 경우 파일의 처음으로 이동
-        list->x = 1;
-        list->y = 1;
+        moveCursor(list, 1, 1);
         list->cur = list->head->next;
         list->cur->idx = 0;
     }
@@ -700,7 +699,7 @@ void moveToDown(List* list) {
     else {
         list->cur = list->tail->prev;
         list->cur->idx = list->cur->textLength;
-        list->x = findX(list);
+        moveCursor(list, findX(list), list->y);
     }
 }
 
@@ -708,16 +707,14 @@ void moveToHome(List* list) {
     list->cur = list->head->next;
     list->cur->idx = 0;
 
-    list->x = 1;
-    list->y = 1;
+    moveCursor(list, 1, 1);
 }
 
 void moveToEnd(List* list) {
     list->cur = list->tail->prev;
     list->cur->idx = list->cur->textLength;
 
-    list->x = findX(list);
-    list->y = list->maxLine;
+    moveCursor(list, findX(list), list->maxLine);
 }
 
 void delByBackspace(List* list) {
@@ -755,12 +752,11 @@ void eraseChar(List* list) {
 
     // 커서 값 변경
     if (list->cur->text[tmpIdx] == '\n') {
-        list->x = findX(list);
-        list->y--;
+        moveCursor(list, findX(list), list->y-1);
         list->maxLine--;
     }
     else {
-        list->x--;
+        moveCursor(list, list->x-1, list->y);
     }
 
     // 문자 하나 지우면 뒤에 문자들은 한 칸씩 당겨오기
