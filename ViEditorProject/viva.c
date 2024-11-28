@@ -496,7 +496,6 @@ FILE* saveFile(FILE* fp, List* list, int* newCheck) {
 void changeFileName(FILE* fp) {
     char newFileName[FILENAMELENGTH];
     int currentRow, currentCol;
-    // getCursorPosition(&currentRow, &currentCol);
 
     #ifdef _WIN32
     #else
