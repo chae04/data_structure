@@ -833,7 +833,8 @@ void moveCursorToSecondLastLine(void) {
         if (GetConsoleScreenBufferInfo(hConsole, &csbi)) {
             COORD pos = {0, csbi.srWindow.Bottom - 2}; // 아래에서 두 번째 줄로 이동
             SetConsoleCursorPosition(hConsole, pos);
-        } else {
+        } 
+        else {
             printf("Error: Unable to get console buffer info.\n");
         }
     #else
@@ -841,7 +842,8 @@ void moveCursorToSecondLastLine(void) {
         struct winsize w;
         if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &w) != -1) {
             printf("\033[%d;1H", w.ws_row - 2); // 아래에서 두 번째 줄의 첫 번째 열로 이동
-        } else {
+        } 
+        else {
             perror("Error: Unable to get terminal size");
         }
     #endif
@@ -852,14 +854,16 @@ int getTerminalCols() {
         CONSOLE_SCREEN_BUFFER_INFO csbi;
         if (GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &csbi)) {
             return csbi.srWindow.Right - csbi.srWindow.Left + 1;
-        } else {
+        } 
+        else {
             return 80; // 기본값
         }
     #else
         struct winsize w;
         if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &w) == 0) {
             return w.ws_col;
-        } else {
+        } 
+        else {
             return 80; // 기본값
         }
     #endif
