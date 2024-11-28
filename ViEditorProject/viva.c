@@ -17,7 +17,7 @@
         struct termios newTermios;
         if (tcgetattr(STDIN_FILENO, &originalTermios) == -1) {
             perror("tcgetattr 실패");
-            exit(1);
+            exit(1);    
         }
         newTermios = originalTermios;
         newTermios.c_lflag &= ~(ICANON | ECHO); // Canonical 모드와 에코 비활성화
@@ -615,7 +615,7 @@ void moveToRight(List* list) {
     }
     // text의 끝에 있으면 다음 노드로 이동
     else if (list->cur->next != list->tail) {
-        char ch = list->cur->text[list->cur->idx];
+        char ch = list->cur->text[list->cur->idx];      // 이동 전 text[idx] 값 저장
         list->cur = list->cur->next;
         list->cur->idx = 0;
 
