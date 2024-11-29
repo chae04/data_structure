@@ -56,7 +56,8 @@
     #define RIGHT 67
     #define LEFT 68
     #define BACKSPACE 127
-    #define HOME 71
+    #define HOME 72
+    #define END 70
 #endif
 
 /* ------------------------ STRUCT ------------------------ */
@@ -219,7 +220,7 @@ void textInsert(List* list, char* str) {
     int width = getTerminalCols();
     for (i = 0; i < strlen(str); i++) {
         ch = str[i];
-        if (width - 1 <= tmpLineLength(list) && ch != '\n') {
+        if (width - 2 <= tmpLineLength(list) && ch != '\n') {
             int currentRow, currentCol;
 
             getCursorPosition(&currentRow, &currentCol);
@@ -400,9 +401,12 @@ void printMessageBar(List* list) {
                 if (ch == 91) { // '[' 입력
                     ch = getchar();
                     switch (ch) {
-                        // case HOME:
-                        //     moveToHome(list);
-                        //     break;
+                        case HOME:
+                            moveToHome(list);
+                            break;
+                        case END:
+                            moveToEnd(list);
+                            break;
                         case UP: // 위 방향키
                             moveToUp(list);
                             break;
@@ -414,9 +418,6 @@ void printMessageBar(List* list) {
                             break;
                         case LEFT: // 왼쪽 방향키
                             moveToLeft(list);
-                            break;
-                        default:
-                            printf("알 수 없는 ESC 시퀀스\n");
                             break;
                     }
                 }
@@ -456,8 +457,6 @@ void printMessageBar(List* list) {
                 chStr[0] = (char)ch;
                 textInsert(list, chStr);
                 saveCheck = 1;
-                showList(list);
-                printMessageBar(list);
             }
         }
     }   
