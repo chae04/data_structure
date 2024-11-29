@@ -169,6 +169,7 @@ int main(int argc, char* argv[]) {
     /* ----------------------- SHOW FILE ----------------------- */
     readFile(fp, &list);
     showList(&list);
+    moveToEnd(&list);       // 처음 파일을 열면 파일 끝에 커서 위치
     printMessageBar(&list);
 
     /* ----------------------- EDIT FILE ----------------------- */
@@ -928,9 +929,8 @@ void printStatusBar(List* list) {
     char statusBar[512];
     int padding;
 
-    // 상태바 내용 생성
-    snprintf(statusBar, sizeof(statusBar), "[%s] - %d lines | %d/%d", 
-    fileName, list->maxLine, list->x, list->y);
+    // 상태바 내용
+    snprintf(statusBar, sizeof(statusBar), "[%s] - %d lines | %d/%d", fileName, list->maxLine, list->x, list->y);
 
     // 필요한 공백 계산
     padding = termCols - strlen(statusBar);
