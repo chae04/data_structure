@@ -168,8 +168,8 @@ int main(int argc, char* argv[]) {
 
     /* ----------------------- SHOW FILE ----------------------- */
     readFile(fp, &list);
-    showList(&list);
-    printMessageBar(&list);
+    // showList(&list);
+    // printMessageBar(&list);
 
     /* ----------------------- EDIT FILE ----------------------- */
     editFile(fp, &list, newFileCheck);
