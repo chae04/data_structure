@@ -112,7 +112,7 @@ void setCursorPosition(int row, int col);               // 커서 위치 설정
 void moveCursorToSecondLastLine(void);                  // 커서를 터미널 맨 아래에서 두번째로 이동
 void printMessageBar(List* list);                       // 메시지바, 상태바 출력
 int getTerminalCols();                                  // 터미널의 가로 길이 반환
-void printMessageBarWithPadding(List* list);            // 상태바 출력
+void printStatusBar(List* list);            // 상태바 출력
 
 char fileName[FILENAMELENGTH] = "NoName";               // 파일명 기본값 "NoName"
 
@@ -301,7 +301,7 @@ void printMessageBar(List* list) {
 
     getCursorPosition(&currentRow, &currentCol);
     moveCursorToSecondLastLine();
-    printMessageBarWithPadding(list);
+    printStatusBar(list);
     printf("HELP: Ctrl-G = save | Ctrl-X = quit | Ctrl-F = find");
     setCursorPosition(currentRow, currentCol);
 }
@@ -891,7 +891,7 @@ int getTerminalCols() {
     #endif
 }
 
-void printMessageBarWithPadding(List* list) {
+void printStatusBar(List* list) {
     int termCols = getTerminalCols();
     char statusBar[512];
     int padding;
