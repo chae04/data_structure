@@ -73,8 +73,8 @@ typedef struct list {
     Node* head;
     Node* tail;
     Node* cur;
-    int x;      // 커서 위치 저장 변수
-    int y;
+    int x;      // 커서 x좌표
+    int y;      // 커서 y좌표
     int maxLine;    // 저장된 줄 수
 } List;
 
@@ -91,14 +91,17 @@ void clearTerminal();                                   // 터미널 창 지우�
 void printCursor(List* list);                           // 화면에 커서 출력
 FILE* saveFile(FILE* fp, List* list, int* newCheck);    // 리스트 내용을 파일에 저장
 void changeFileName(FILE* fp);                          // 파일명 변경
+
 void moveToLeft(List* list);                            // 왼쪽 방향키 동작
 void moveToRight(List* list);                           // 오른쪽 방향키 동작
 void moveToUp(List* list);                              // 위쪽 방향키 동작
 void moveToDown(List* list);                            // 아래쪽 방향키 동작
 void moveToHome(List* list);                            // 홈키 동작
 void moveToEnd(List* list);                             // 엔드키 동작
-int findX(List* list);                                  // X 좌표 찾기
 void delByBackspace(List* list);                        // backspace 동작
+
+int findX(List* list);                                  // X 좌표 찾기
+int tmpLineLength(List* list);                          // 현재 줄의 길이 반환
 void eraseChar(List* list);                             // 문자 하나 지우기
 void moveCursor(List* list, int x, int y);              // 커서 위치 이동
 
@@ -117,7 +120,8 @@ char fileName[FILENAMELENGTH] = "NoName";               // 파일명 기본값 "
 
 int main(int argc, char* argv[]) {
 
-    // mac, linux 터미널 설정
+    /* --------------------- INIT TERMINAL --------------------- */
+
     #ifdef _WIN32
     #else
         setupTerminal();
@@ -162,12 +166,8 @@ int main(int argc, char* argv[]) {
     editFile(fp, &list, newFileCheck);
     clearTerminal();
 
-
-
     fclose(fp);
 
-    // curses 환경 종료
-    // endwin();
     return 0;
 }
 
@@ -216,9 +216,18 @@ void textInsert(List* list, char* str) {
     char ch;
     int i, j;
     int curTextLength = list->cur->textLength;
+    int width = getTerminalCols();
     for (i = 0; i < strlen(str); i++) {
         ch = str[i];
+        if (width - 1 <= tmpLineLength(list) && ch != '\n') {
+            int currentRow, currentCol;
 
+            getCursorPosition(&currentRow, &currentCol);
+            moveCursorToBottom();
+            printf("The text is too long to display.                   ");
+            setCursorPosition(currentRow, currentCol);
+            continue;
+        }
         // 현재 노드 text의 끝에 문자 삽입
         if (list->cur->idx >= list->cur->textLength) {
             // text 크기를 초과하면 새 노드 만들기
@@ -262,6 +271,7 @@ void textInsert(List* list, char* str) {
     }
 }
 
+
 // 처음 파일을 열 때, 기존에 있던 파일 내용 읽어온 후 list에 저장
 void readFile(FILE* fp, List* list) {
     char buffer[BUFFER_SIZE];
@@ -273,6 +283,7 @@ void readFile(FILE* fp, List* list) {
 // list 내용을 화면에 출력
 void showList(List* list) {
     clearTerminal();    // 파일 내용 출력하기 전에 터미널 지우기
+    printf("\033[H");  // 커서를 화면 좌상단으로 이동
 
     Node* current = list->head->next;       // 파일의 처음부터 출력하기 위해 cur 초기화
     
@@ -599,6 +610,24 @@ void moveToLeft(List* list) {
             moveCursor(list, list->x-1, list->y);
         }
     }
+}
+
+// 현재 줄의 길이 반환
+int tmpLineLength(List* list) {
+    Node* tmp = list->cur;
+    int cnt = findX(list);
+    int i;
+
+    while (tmp != list->tail) {
+        for (i = tmp->idx; i < tmp->textLength; i++) {
+            if (tmp->text[i] == '\n') {
+                return cnt;
+            }
+            cnt++;
+        }
+        tmp = tmp->next;
+    }
+    return cnt;
 }
 
 void moveToRight(List* list) {
