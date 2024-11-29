@@ -90,6 +90,7 @@ typedef struct list {
 Node* makeNewTextNode();                                // 새 노드 생성 및 초기화
 void listInit(List* list);                              // 리스트 초기화
 void listInsert(List* list, Node* newNode);             // 리스트에 노드 삽입
+void textInsertFirstTime(List* list, char* str);        // 파일을 처음 열었을 때의 문자 삽입 함수 (화면 출력X)
 void textInsert(List* list, char* str);                 // 노드에 텍스트 내용 삽입
 void readFile(FILE* fp, List* list);                    // 처음 파일을 열 때 파일 내용 읽어오기
 void showList(List* list);                              // 리스트 내용 화면에 출력
@@ -163,6 +164,10 @@ int main(int argc, char* argv[]) {
     }
 
     readFile(fp, &list);
+    clearTerminal();
+    showList(&list);
+    printMessageBar(&list);
+    
     editFile(fp, &list, newFileCheck);
     clearTerminal();
 
@@ -209,6 +214,64 @@ void listInsert(List* list, Node* newNode) {
     list->cur->next = newNode;
 
     list->cur = newNode;
+}
+
+// 파일을 처음 열었을 때 List 구성하기 위한 문자 삽입 함수 (화면 출력X)
+void textInsertFirstTime(List* list, char* str) {
+    char ch;
+    int i, j;
+    int curTextLength = list->cur->textLength;
+    int width = getTerminalCols();
+    for (i = 0; i < strlen(str); i++) {
+        ch = str[i];
+        if (width - 2 <= tmpLineLength(list) && ch != '\n') {
+            continue;
+        }
+        else if (list->maxLine > getTerminalRows() - 3) {
+            delByBackspace(list);
+            continue;
+        }
+        // 현재 노드 text의 끝에 문자 삽입
+        if (list->cur->idx >= list->cur->textLength) {
+            // text 크기를 초과하면 새 노드 만들기
+            if (list->cur->textLength > BUFFER_SIZE - 2) {
+                listInsert(list, makeNewTextNode());
+            } 
+        }
+        // text의 크기 초과없이 중간에 문자 삽입
+        else if (list->cur->textLength < BUFFER_SIZE - 1){
+            // 입력위치부터 뒤에 문자들은 한칸씩 밀기
+            for (j = list->cur->textLength; j > list->cur->idx; j--) {
+                list->cur->text[j] = list->cur->text[j - 1];
+            }
+        }
+        // text의 크기 초과 및 문자 중간 삽입 -> 새 노드 만들어서 문자 밀기
+        else {
+            listInsert(list, makeNewTextNode());
+            list->cur = list->cur->prev;        // 입력 위치 유지하기 위해 cur 수정
+
+            for (j = list->cur->idx; j < curTextLength; j++) {
+                list->cur->next->text[list->cur->next->idx] = list->cur->text[j];
+                list->cur->next->idx++; 
+                list->cur->next->textLength++;
+                list->cur->textLength--;
+                list->cur->text[j] = '\0';
+            }
+        }
+
+        list->cur->text[list->cur->idx] = ch;
+        list->cur->idx++;
+        list->cur->textLength++;
+
+        // 커서 위치 수정
+        if (ch == '\n') {
+            moveCursor(list, 1, list->y+1);
+            list->maxLine++;
+        }
+        else {
+            moveCursor(list, list->x+1, list->y);
+        }
+    }
 }
 
 void textInsert(List* list, char* str) {
@@ -289,7 +352,7 @@ void textInsert(List* list, char* str) {
 void readFile(FILE* fp, List* list) {
     char buffer[BUFFER_SIZE];
     while(fgets(buffer, BUFFER_SIZE, fp) != NULL) {
-        textInsert(list, buffer);
+        textInsertFirstTime(list, buffer);
     }
 }
 
