@@ -69,7 +69,6 @@
 #endif
 
 /* ------------------------ STRUCT ------------------------ */
-
 typedef struct node {   // Doubly linked List Node
     char text[BUFFER_SIZE];
     int idx;      // 현재 입력중인 인덱스 번호 저장
@@ -88,7 +87,6 @@ typedef struct list {
 } List;
 
 /* ----------------------- FUNCTION ----------------------- */
-
 Node* makeNewTextNode();                                // 새 노드 생성 및 초기화
 void listInit(List* list);                              // 리스트 초기화
 void listInsert(List* list, Node* newNode);             // 리스트에 노드 삽입
@@ -126,11 +124,9 @@ void printStatusBar(List* list);                        // 상태바 출력
 char fileName[FILENAMELENGTH] = "NoName";               // 파일명 기본값 "NoName"
 
 /* ------------------------- MAIN ------------------------- */
-
 int main(int argc, char* argv[]) {
 
     /* --------------------- INIT TERMINAL --------------------- */
-
     #ifdef _WIN32
     #else
         setupTerminal();
@@ -166,12 +162,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    /* ----------------------- SHOW FILE ----------------------- */
     readFile(fp, &list);
-    // showList(&list);
-    // printMessageBar(&list);
-
-    /* ----------------------- EDIT FILE ----------------------- */
     editFile(fp, &list, newFileCheck);
     clearTerminal();
 
@@ -181,7 +172,6 @@ int main(int argc, char* argv[]) {
 }
 
 /* ----------------------- FUNCTION ----------------------- */
-
 Node* makeNewTextNode() {
     Node* newNode = (Node*)malloc(sizeof(Node));
     newNode->next = NULL;
