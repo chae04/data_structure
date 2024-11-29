@@ -220,7 +220,7 @@ void textInsert(List* list, char* str) {
     int width = getTerminalCols();
     for (i = 0; i < strlen(str); i++) {
         ch = str[i];
-        if (width - 2 <= tmpLineLength(list) && ch != '\n') {
+        if ( (width - 2 <= tmpLineLength(list) || list->maxLine > getTerminalRows() - 2) && ch != '\n') {
             int currentRow, currentCol;
 
             getCursorPosition(&currentRow, &currentCol);
@@ -365,7 +365,6 @@ void printMessageBar(List* list) {
                 }
             } 
             else if(ch == CTRLF) {  // ctrl-f
-                printf("찾는 중입니다.\n");
             }
             else if (ch == BACKSPACE) {
                 delByBackspace(list);
@@ -401,10 +400,10 @@ void printMessageBar(List* list) {
                 if (ch == 91) { // '[' 입력
                     ch = getchar();
                     switch (ch) {
-                        case HOME:
+                        case HOME:  // 홈키
                             moveToHome(list);
                             break;
-                        case END:
+                        case END:   // 엔드키
                             moveToEnd(list);
                             break;
                         case UP: // 위 방향키
