@@ -112,7 +112,7 @@ void setCursorPosition(int row, int col);               // 커서 위치 설정
 void moveCursorToSecondLastLine(void);                  // 커서를 터미널 맨 아래에서 두번째로 이동
 void printMessageBar(List* list);                       // 메시지바, 상태바 출력
 int getTerminalCols();                                  // 터미널의 가로 길이 반환
-void printStatusBar(List* list);            // 상태바 출력
+void printStatusBar(List* list);                        // 상태바 출력
 
 char fileName[FILENAMELENGTH] = "NoName";               // 파일명 기본값 "NoName"
 
@@ -268,6 +268,8 @@ void textInsert(List* list, char* str) {
         else {
             moveCursor(list, list->x+1, list->y);
         }
+        showList(list);
+        printMessageBar(list);
     }
 }
 
@@ -380,8 +382,6 @@ void printMessageBar(List* list) {
                 else {
                     textInsert(list, chStr);
                 }
-                showList(list);
-                printMessageBar(list);
                 saveCheck = 1;      // 파일 수정했음을 표시
             }
         }
