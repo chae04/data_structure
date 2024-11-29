@@ -228,7 +228,6 @@ void textInsertFirstTime(List* list, char* str) {
             continue;
         }
         else if (list->maxLine > getTerminalRows() - 3) {
-            delByBackspace(list);
             continue;
         }
         // 현재 노드 text의 끝에 문자 삽입
