@@ -220,7 +220,7 @@ void textInsert(List* list, char* str) {
     int width = getTerminalCols();
     for (i = 0; i < strlen(str); i++) {
         ch = str[i];
-        if ( (width - 2 <= tmpLineLength(list) || list->maxLine > getTerminalRows() - 2) && ch != '\n') {
+        if ( (width - 2 <= tmpLineLength(list) && ch != '\n') || list->maxLine > getTerminalRows() - 3) {
             int currentRow, currentCol;
 
             getCursorPosition(&currentRow, &currentCol);
