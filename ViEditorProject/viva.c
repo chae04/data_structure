@@ -24,7 +24,7 @@
         // Canonical 모드와 에코 비활성화
         newTermios.c_lflag &= ~(ICANON | ECHO);
         
-        // Flow control(Ctrl+S, Ctrl+Q) 비활성화
+        // Ctrl+S, Ctrl+Q 비활성화
         newTermios.c_iflag &= ~(IXON | IXOFF | IXANY);
                 
         // 최소 입력 1바이트, 시간 제한 없음
@@ -229,7 +229,6 @@ void textInsertFirstTime(List* list, char* str) {
             continue;
         }
         else if (list->maxLine > getTerminalRows() - 3) {
-            delByBackspace(list);
             continue;
         }
 
