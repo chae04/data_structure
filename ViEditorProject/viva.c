@@ -167,7 +167,7 @@ int main(int argc, char* argv[]) {
     clearTerminal();
     showList(&list);
     printMessageBar(&list);
-    
+
     editFile(fp, &list, newFileCheck);
     clearTerminal();
 
@@ -224,12 +224,14 @@ void textInsertFirstTime(List* list, char* str) {
     int width = getTerminalCols();
     for (i = 0; i < strlen(str); i++) {
         ch = str[i];
+
         if (width - 2 <= tmpLineLength(list) && ch != '\n') {
             continue;
         }
         else if (list->maxLine > getTerminalRows() - 3) {
             continue;
         }
+
         // 현재 노드 text의 끝에 문자 삽입
         if (list->cur->idx >= list->cur->textLength) {
             // text 크기를 초과하면 새 노드 만들기
@@ -278,8 +280,10 @@ void textInsert(List* list, char* str) {
     int i, j;
     int curTextLength = list->cur->textLength;
     int width = getTerminalCols();
+
     for (i = 0; i < strlen(str); i++) {
         ch = str[i];
+
         if (width - 2 <= tmpLineLength(list) && ch != '\n') {
             int currentRow, currentCol;
 
@@ -301,6 +305,7 @@ void textInsert(List* list, char* str) {
             setCursorPosition(currentRow, currentCol);
             continue;
         }
+        
         // 현재 노드 text의 끝에 문자 삽입
         if (list->cur->idx >= list->cur->textLength) {
             // text 크기를 초과하면 새 노드 만들기
