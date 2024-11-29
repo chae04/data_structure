@@ -20,9 +20,17 @@
             exit(1);    
         }
         newTermios = originalTermios;
-        newTermios.c_lflag &= ~(ICANON | ECHO); // Canonical 모드와 에코 비활성화
-        newTermios.c_cc[VMIN] = 1;              // 최소 입력 1바이트
-        newTermios.c_cc[VTIME] = 0;             // 시간 제한 없음
+        
+        // Canonical 모드와 에코 비활성화
+        newTermios.c_lflag &= ~(ICANON | ECHO);
+        
+        // Flow control(Ctrl+S, Ctrl+Q) 비활성화
+        newTermios.c_iflag &= ~(IXON | IXOFF | IXANY);
+                
+        // 최소 입력 1바이트, 시간 제한 없음
+        newTermios.c_cc[VMIN] = 1;
+        newTermios.c_cc[VTIME] = 0;
+        
         if (tcsetattr(STDIN_FILENO, TCSANOW, &newTermios) == -1) {
             perror("tcsetattr 실패");
             exit(1);
@@ -36,10 +44,10 @@
     }
 #endif
 
-#define BUFFER_SIZE 4
+#define BUFFER_SIZE 1024
 #define FILENAMELENGTH 20
-#define CTRLG 7 //19
-#define CTRLX 24 //17
+#define CTRLS 19
+#define CTRLQ 17
 #define CTRLF 6
 
 #ifdef _WIN32
@@ -220,12 +228,24 @@ void textInsert(List* list, char* str) {
     int width = getTerminalCols();
     for (i = 0; i < strlen(str); i++) {
         ch = str[i];
-        if ( (width - 2 <= tmpLineLength(list) || list->maxLine > getTerminalRows() - 2) && ch != '\n') {
+        if (width - 2 <= tmpLineLength(list) && ch != '\n') {
             int currentRow, currentCol;
 
             getCursorPosition(&currentRow, &currentCol);
             moveCursorToBottom();
             printf("The text is too long to display.                   ");
+            setCursorPosition(currentRow, currentCol);
+            continue;
+        }
+        else if (list->maxLine > getTerminalRows() - 3) {
+            delByBackspace(list);
+            showList(list);
+            printMessageBar(list);
+
+            int currentRow, currentCol;
+            getCursorPosition(&currentRow, &currentCol);
+            moveCursorToBottom();
+            printf("End of terminal.                                 ");
             setCursorPosition(currentRow, currentCol);
             continue;
         }
@@ -305,7 +325,7 @@ void printMessageBar(List* list) {
     getCursorPosition(&currentRow, &currentCol);
     moveCursorToSecondLastLine();
     printStatusBar(list);
-    printf("HELP: Ctrl-G = save | Ctrl-X = quit | Ctrl-F = find");
+    printf("HELP: Ctrl-S = save | Ctrl-Q = quit | Ctrl-F = find");
     setCursorPosition(currentRow, currentCol);
 }
 
@@ -319,8 +339,8 @@ void printMessageBar(List* list) {
         while(1) {
             ch = getch();
             
-            if (ch == 224) {  // 방향키의 첫 번째 바이트
-                ch = getch();  // 두 번째 바이트 읽기
+            if (ch == 224) {
+                ch = getch();
                 switch(ch) {
                     case HOME:
                         moveToHome(list);
@@ -344,13 +364,20 @@ void printMessageBar(List* list) {
                 showList(list);
                 printMessageBar(list);
             }
-            else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
+            else if(ch == CTRLS) {
                 showList(list);
                 fp = saveFile(fp, list, &newFileCheck);
-                saveCheck = 0;          // 파일 저장했음을 표시
+                saveCheck = 0;      // 파일 저장했음을 표시
+
+                // 하단에 저장되었다는 메시지 출력
+                int currentRow, currentCol;
+                getCursorPosition(&currentRow, &currentCol);
+                moveCursorToBottom();
                 printMessageBar(list);
+                printf("File has been saved                                ");
+                setCursorPosition(currentRow, currentCol);
             }
-            else if(ch == CTRLX) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
+            else if(ch == CTRLQ) {
                 if (saveCheck == 0) {
                     break;
                 }
@@ -358,13 +385,13 @@ void printMessageBar(List* list) {
                     int currentRow, currentCol;
                     getCursorPosition(&currentRow, &currentCol);    
                     moveCursorToBottom();
-                    printf("Changes have not been saved. Press Ctrl+X to exit without saving");
+                    printf("Press Ctrl+Q to exit without saving");
                     setCursorPosition(currentRow, currentCol);
                     saveCheck = 0;
                     continue;
                 }
             } 
-            else if(ch == CTRLF) {  // ctrl-f
+            else if(ch == CTRLF) {
             }
             else if (ch == BACKSPACE) {
                 delByBackspace(list);
@@ -389,15 +416,15 @@ void printMessageBar(List* list) {
 #else
     void editFile(FILE* fp, List* list, int newFileCheck) {
         int ch;
-        int saveCheck = 0;      // 0이면 수정 내용이 저장된 상태, 1이면 수정 내용이 저장되지 않은 상탠
+        int saveCheck = 0;      // 0이면 수정 내용이 저장된 상태, 1이면 수정 내용이 저장되지 않은 상태
         char chStr[2] = {0};
 
         while(1) {
             ch = getchar();
             
-            if (ch == 27) { // ESC 입력
+            if (ch == 27) {
                 ch = getchar();
-                if (ch == 91) { // '[' 입력
+                if (ch == 91) {
                     ch = getchar();
                     switch (ch) {
                         case HOME:  // 홈키
@@ -423,27 +450,34 @@ void printMessageBar(List* list) {
                 showList(list);
                 printMessageBar(list);
             }
-            else if(ch == CTRLG) {       // 일단 임의로 ctrl+g, 원래는 ctrl+s(19)
+            else if(ch == CTRLS) {
                 showList(list);
                 fp = saveFile(fp, list, &newFileCheck);
-                saveCheck = 0;
+                saveCheck = 0;      // 파일 저장했음을 표시
+                
+                // 하단에 저장되었다는 메시지 출력
+                int currentRow, currentCol;
+                getCursorPosition(&currentRow, &currentCol);
+                moveCursorToBottom();
                 printMessageBar(list);
+                printf("File has been saved                                ");
+                setCursorPosition(currentRow, currentCol);
             }
-            else if(ch == CTRLX) {      // 일단 임의로 ctrl+x, 원래는 ctrl+q(17)
+            else if(ch == CTRLQ) {
                 if (saveCheck == 0) {
                     break;
                 }
                 else {
-                    // 저장하지 않고 나가려 한다는 메시지 출력
+                    // 하단에 저장하지 않고 나가려 한다는 메시지 출력
                     int currentRow, currentCol;
                     getCursorPosition(&currentRow, &currentCol);
                     moveCursorToBottom();
-                    printf("Changes have not been saved. Press Ctrl+X to exit without saving");
+                    printf("Press Ctrl+Q to exit without saving                ");
                     setCursorPosition(currentRow, currentCol);
                     saveCheck = 0;
                 }
             } 
-            else if(ch == CTRLF) {  // ctrl-f
+            else if(ch == CTRLF) {
                 printf("찾는 중입니다.\n");
             }
             else if (ch == BACKSPACE) {
@@ -474,9 +508,9 @@ void clearTerminal() {
 }
 
 FILE* saveFile(FILE* fp, List* list, int* newCheck) {
-
-    // 파일 포인터를 시작 위치로 이동하고 파일 내용 초기화
+    // 파일 포인터를 시작 위치로 이동
     rewind(fp);
+
     // 파일 내용 초기화
     #ifdef _WIN32
         _chsize(_fileno(fp), 0);
@@ -555,8 +589,7 @@ void changeFileName(FILE* fp) {
     #endif
 }
 
-// 현재 idx를 기준으로 앞에 있는 \n까지 탐색 (현재 idx의 x좌표 위치)
-// moveToLeft()에서 사용
+// 현재 idx를 기준으로 앞에 있는 \n까지 거리 반환 (현재 idx의 x좌표 위치)
 int findX(List* list) {
     Node* tmp = list->cur;
     int cnt = 1;        // x좌표 1부터 시작
@@ -610,7 +643,7 @@ void moveToLeft(List* list) {
     }
 }
 
-// 현재 줄의 길이 반환
+// 현재 커서가 위치한 줄의 길이 반환
 int tmpLineLength(List* list) {
     Node* tmp = list->cur;
     int cnt = findX(list);
@@ -664,6 +697,7 @@ void moveToRight(List* list) {
     // 파일 가장 끝으로 이동
     else if (list->cur->next == list->tail && list->cur->idx == list->cur->textLength - 1) {
         list->cur->idx++;
+
         // 커서 위치 수정
         if (list->cur->text[list->cur->idx - 1] == '\n') {
             moveCursor(list, 1, list->y+1);
@@ -745,12 +779,12 @@ void moveToEnd(List* list) {
 
 void delByBackspace(List* list) {
     // 지울 문자로 idx 수정
-    if (list->cur->idx == 0) {
+    if (list->cur->idx == 0) {      // 현재 위치가 text[0]이면 이전 노드의 끝으로 이동
         if (list->cur->prev != list->head) {
             list->cur = list->cur->prev;
             list->cur->idx = list->cur->textLength - 1;
         }
-        else {
+        else {      // 현재 위치가 파일의 가장 처음이면 아무 일도 일어나지 않음
             return;
         }
     }
@@ -785,7 +819,7 @@ void eraseChar(List* list) {
         moveCursor(list, list->x-1, list->y);
     }
 
-    // 문자 하나 지우면 뒤에 문자들은 한 칸씩 당겨오기
+    // 문자 하나 지우면 뒤에 문자들은 한 칸씩 당겨오기 (해당 노드 내에서만 당겨옴)
     while (tmpIdx < list->cur->textLength - 1) {
         list->cur->text[tmpIdx] = list->cur->text[tmpIdx + 1];
         tmpIdx++;
@@ -895,8 +929,8 @@ void printStatusBar(List* list) {
     int padding;
 
     // 상태바 내용 생성
-    snprintf(statusBar, sizeof(statusBar), "[%s] - %d lines | %d/%d | textLength = %d, idx = %d", 
-    fileName, list->maxLine, list->x, list->y, list->cur->textLength, list->cur->idx);
+    snprintf(statusBar, sizeof(statusBar), "[%s] - %d lines | %d/%d", 
+    fileName, list->maxLine, list->x, list->y);
 
     // 필요한 공백 계산
     padding = termCols - strlen(statusBar);
