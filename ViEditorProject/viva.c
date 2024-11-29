@@ -229,6 +229,7 @@ void textInsertFirstTime(List* list, char* str) {
             continue;
         }
         else if (list->maxLine > getTerminalRows() - 3) {
+            delByBackspace(list);
             continue;
         }
 
