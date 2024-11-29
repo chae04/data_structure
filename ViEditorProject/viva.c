@@ -169,7 +169,6 @@ int main(int argc, char* argv[]) {
     /* ----------------------- SHOW FILE ----------------------- */
     readFile(fp, &list);
     showList(&list);
-    moveToEnd(&list);       // 처음 파일을 열면 파일 끝에 커서 위치
     printMessageBar(&list);
 
     /* ----------------------- EDIT FILE ----------------------- */
@@ -177,7 +176,7 @@ int main(int argc, char* argv[]) {
     clearTerminal();
 
     fclose(fp);
-
+ 
     return 0;
 }
 
@@ -321,28 +320,13 @@ void showList(List* list) {
 }
 
 void printMessageBar(List* list) {
-    // 터미널 크기 가져오기
-    int terminalRows = getTerminalRows();
-    
-    // 현재 커서 위치 저장
     int currentRow, currentCol;
+
     getCursorPosition(&currentRow, &currentCol);
-    
-    // 터미널의 마지막에서 두 번째 줄로 강제 이동
-    printf("\033[%d;1H", terminalRows - 1);  // 직접 좌표 지정
-    
-    // 상태바 출력
+    moveCursorToSecondLastLine();
     printStatusBar(list);
-    
-    // 도움말 출력 (마지막 줄)
-    printf("\033[%d;1H", terminalRows);  // 마지막 줄로 이동
     printf("HELP: Ctrl-S = save | Ctrl-Q = quit | Ctrl-F = find");
-    
-    // 원래 커서 위치로 복원
-    printf("\033[%d;%dH", currentRow, currentCol);
-    
-    // 즉시 출력을 위해 버퍼 비우기
-    fflush(stdout);
+    setCursorPosition(currentRow, currentCol);
 }
 
 // editFile() 따로 구현
@@ -944,8 +928,9 @@ void printStatusBar(List* list) {
     char statusBar[512];
     int padding;
 
-    // 상태바 내용
-    snprintf(statusBar, sizeof(statusBar), "[%s] - %d lines | %d/%d", fileName, list->maxLine, list->x, list->y);
+    // 상태바 내용 생성
+    snprintf(statusBar, sizeof(statusBar), "[%s] - %d lines | %d/%d", 
+    fileName, list->maxLine, list->x, list->y);
 
     // 필요한 공백 계산
     padding = termCols - strlen(statusBar);
