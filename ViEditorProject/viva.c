@@ -98,7 +98,6 @@ void moveToDown(List* list);                            // 아래쪽 방향키 �
 void moveToHome(List* list);                            // 홈키 동작
 void moveToEnd(List* list);                             // 엔드키 동작
 int findX(List* list);                                  // X 좌표 찾기
-int tmpLineLength(List* list);                          // 현재 줄의 길이 반환
 void delByBackspace(List* list);                        // backspace 동작
 void eraseChar(List* list);                             // 문자 하나 지우기
 void moveCursor(List* list, int x, int y);              // 커서 위치 이동
@@ -110,7 +109,7 @@ void setCursorPosition(int row, int col);               // 커서 위치 설정
 void moveCursorToSecondLastLine(void);                  // 커서를 터미널 맨 아래에서 두번째로 이동
 void printMessageBar(List* list);                       // 메시지바, 상태바 출력
 int getTerminalCols();                                  // 터미널의 가로 길이 반환
-void printStatusBar(List* list);            // 상태바 출력
+void printMessageBarWithPadding(List* list);            // 상태바 출력
 
 char fileName[FILENAMELENGTH] = "NoName";               // 파일명 기본값 "NoName"
 
@@ -217,18 +216,9 @@ void textInsert(List* list, char* str) {
     char ch;
     int i, j;
     int curTextLength = list->cur->textLength;
-    int width = getTerminalCols();
     for (i = 0; i < strlen(str); i++) {
         ch = str[i];
-        if (width - 1 <= tmpLineLength(list) && ch != '\n') {
-            int currentRow, currentCol;
 
-            getCursorPosition(&currentRow, &currentCol);
-            moveCursorToBottom();
-            printf("The text is too long to display.                   ");
-            setCursorPosition(currentRow, currentCol);
-            continue;
-        }
         // 현재 노드 text의 끝에 문자 삽입
         if (list->cur->idx >= list->cur->textLength) {
             // text 크기를 초과하면 새 노드 만들기
@@ -269,9 +259,6 @@ void textInsert(List* list, char* str) {
         else {
             moveCursor(list, list->x+1, list->y);
         }
-        
-        showList(list);
-        printMessageBar(list);
     }
 }
 
@@ -303,7 +290,7 @@ void printMessageBar(List* list) {
 
     getCursorPosition(&currentRow, &currentCol);
     moveCursorToSecondLastLine();
-    printStatusBar(list);
+    printMessageBarWithPadding(list);
     printf("HELP: Ctrl-G = save | Ctrl-X = quit | Ctrl-F = find");
     setCursorPosition(currentRow, currentCol);
 }
@@ -357,7 +344,7 @@ void printMessageBar(List* list) {
                     int currentRow, currentCol;
                     getCursorPosition(&currentRow, &currentCol);    
                     moveCursorToBottom();
-                    printf("Press Ctrl+X to exit without saving                        ");
+                    printf("Changes have not been saved. Press Ctrl+X to exit without saving");
                     setCursorPosition(currentRow, currentCol);
                     saveCheck = 0;
                     continue;
@@ -382,6 +369,8 @@ void printMessageBar(List* list) {
                 else {
                     textInsert(list, chStr);
                 }
+                showList(list);
+                printMessageBar(list);
                 saveCheck = 1;      // 파일 수정했음을 표시
             }
         }
@@ -438,7 +427,7 @@ void printMessageBar(List* list) {
                     int currentRow, currentCol;
                     getCursorPosition(&currentRow, &currentCol);
                     moveCursorToBottom();
-                    printf("Press Ctrl+X to exit without saving");
+                    printf("Changes have not been saved. Press Ctrl+X to exit without saving");
                     setCursorPosition(currentRow, currentCol);
                     saveCheck = 0;
                 }
@@ -456,6 +445,8 @@ void printMessageBar(List* list) {
                 chStr[0] = (char)ch;
                 textInsert(list, chStr);
                 saveCheck = 1;
+                showList(list);
+                printMessageBar(list);
             }
         }
     }   
@@ -573,24 +564,6 @@ int findX(List* list) {
         // 현재 노드에 '\n' 없으면 prev로 이동해서 이어서 탐색
         tmp = tmp->prev;
         tmp->idx = tmp->textLength;
-    }
-    return cnt;
-}
-
-// 현재 줄의 길이 반환
-int tmpLineLength(List* list) {
-    Node* tmp = list->cur;
-    int cnt = findX(list);
-    int i;
-
-    while (tmp != list->tail) {
-        for (i = tmp->idx; i < tmp->textLength; i++) {
-            if (tmp->text[i] == '\n') {
-                return cnt;
-            }
-            cnt++;
-        }
-        tmp = tmp->next;
     }
     return cnt;
 }
@@ -849,7 +822,6 @@ void setCursorPosition(int row, int col) {
 
 void moveCursorToSecondLastLine(void) {
     #ifdef _WIN32
-        // Windows: 콘솔의 정보를 가져와 커서를 아래에서 두 번째 줄로 이동
         CONSOLE_SCREEN_BUFFER_INFO csbi;
         HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
         if (GetConsoleScreenBufferInfo(hConsole, &csbi)) {
@@ -860,7 +832,6 @@ void moveCursorToSecondLastLine(void) {
             printf("Error: Unable to get console buffer info.\n");
         }
     #else
-        // Unix 계열: 터미널 크기를 가져와 아래에서 두 번째 줄로 이동
         struct winsize w;
         if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &w) != -1) {
             printf("\033[%d;1H", w.ws_row - 1); // 아래에서 두 번째 줄의 첫 번째 열로 이동
@@ -891,10 +862,10 @@ int getTerminalCols() {
     #endif
 }
 
-void printStatusBar(List* list) {
-    int termCols = getTerminalCols(); // 터미널 가로 길이
-    char statusBar[512];             // 상태바 문자열
-    int padding;                     // 공백 패딩
+void printMessageBarWithPadding(List* list) {
+    int termCols = getTerminalCols();
+    char statusBar[512];
+    int padding;
 
     // 상태바 내용 생성
     snprintf(statusBar, sizeof(statusBar), "[%s] - %d lines | %d/%d | textLength = %d, idx = %d", 
@@ -903,9 +874,9 @@ void printStatusBar(List* list) {
     // 필요한 공백 계산
     padding = termCols - strlen(statusBar);
     if (padding < 0) {
-        padding = 0; // 상태바가 터미널보다 길면 잘리지 않도록 처리
+        padding = 0; // 상태바가 터미널보다 길때 문장이 잘리지 않도록
     }
 
     // 상태바 출력
-    printf("\033[7m%s%*s\033[0m\n", statusBar, padding, ""); // 반전 색으로 출력
+    printf("\033[7m%s%*s\033[0m\n", statusBar, padding, "");    // 반전 색으로 출력
 }
